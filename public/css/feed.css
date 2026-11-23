@@ -828,3 +828,137 @@
     }
 }
 
+/* ==========================================
+   MINI-FENÊTRE DE NOTIFICATIONS
+========================================== */
+
+.notif-wrapper {
+    position: relative;
+    display: inline-flex;
+}
+
+.notif-popup {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 320px;
+    background: #15141e;
+    border: 1px solid #2a2838;
+    border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    z-index: 950;
+}
+
+.notif-popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid #292738;
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.notif-popup-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #8b92a5;
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.notif-popup-close:hover {
+    color: #ffffff;
+    background: #211f30;
+}
+
+.notif-popup-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #292738;
+    border-left: 3px solid transparent;
+    color: #e8e5ef;
+    font-size: 0.88rem;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.notif-popup-item:hover {
+    background: #1b1a27;
+}
+
+.notif-popup-item.unread {
+    border-left-color: var(--border-focus, #c24095);
+    background: #1b1a27;
+    font-weight: 600;
+}
+
+.notif-popup-date {
+    color: #8b92a5;
+    font-size: 0.72rem;
+    font-weight: 400;
+}
+
+.notif-popup-empty {
+    margin: 0;
+    padding: 22px 14px;
+    text-align: center;
+    color: #8b92a5;
+    font-size: 0.85rem;
+}
+
+.notif-popup-more {
+    display: block;
+    padding: 11px 14px;
+    text-align: center;
+    color: #d946ef;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.notif-popup-more:hover {
+    background: #1b1a27;
+}
+
+/* Petits écrans : la fenêtre occupe la largeur de l'écran sous le header */
+@media (max-width: 700px) {
+    .notif-popup {
+        position: fixed;
+        top: 70px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+    }
+}
+
+.notif-popup-notice {
+    margin: 0;
+    padding: 9px 14px;
+    background: #211f30;
+    border-bottom: 1px solid #292738;
+    color: #b8b2cc;
+    font-size: 0.78rem;
+}
+
+.notif-popup-notice a {
+    color: #d946ef;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.notif-popup-notice a:hover {
+    text-decoration: underline;
+}
+

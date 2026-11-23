@@ -1,4 +1,5 @@
 .notif-header {
+  position: relative;
   width: 100%;
   max-width: 430px;
   margin: 0 auto;
@@ -12,6 +13,120 @@
   font-weight: 700;
 }
 
+.notif-close {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.notif-close:hover {
+  color: var(--text-primary);
+  border-color: #373c50;
+}
+
+/* Interrupteur d'activation */
+.notif-settings {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.notif-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notif-settings-label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.notif-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.notif-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.notif-switch-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.notif-switch-slider::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  transition: transform 0.2s, background 0.2s;
+}
+
+.notif-switch input:checked + .notif-switch-slider {
+  background: var(--gradient-pixora);
+  border-color: transparent;
+}
+
+.notif-switch input:checked + .notif-switch-slider::before {
+  transform: translateX(20px);
+  background: #ffffff;
+}
+
+.notif-switch input:focus-visible + .notif-switch-slider {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.notif-switch input:disabled + .notif-switch-slider {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.notif-switch-hint {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* Liste */
 .notif-list {
   width: 100%;
   max-width: 430px;
