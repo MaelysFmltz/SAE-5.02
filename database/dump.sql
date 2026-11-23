@@ -217,6 +217,14 @@ CREATE TABLE IF NOT EXISTS Notification (
     FOREIGN KEY (idActeur) REFERENCES Utilisateur(idUser) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS PreferenceNotification (
+    idUser INTEGER NOT NULL,
+    categorie TEXT NOT NULL,
+    actif INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (idUser, categorie),
+    FOREIGN KEY (idUser) REFERENCES Utilisateur(idUser) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS VuePublication (
     idVue INTEGER PRIMARY KEY AUTOINCREMENT,
     idPubli INTEGER NOT NULL,

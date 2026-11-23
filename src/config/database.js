@@ -180,4 +180,15 @@ if (signalementExiste) {
   }
 }
 
+// Migration : réglage d'activation des notifications (activées par défaut en l'absence de ligne)
+db.exec(`
+  CREATE TABLE IF NOT EXISTS PreferenceNotification (
+    idUser INTEGER NOT NULL,
+    categorie TEXT NOT NULL,
+    actif INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (idUser, categorie),
+    FOREIGN KEY (idUser) REFERENCES Utilisateur(idUser) ON DELETE CASCADE
+  )
+`);
+
 module.exports = db;
