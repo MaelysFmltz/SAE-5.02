@@ -273,7 +273,7 @@ describe('API /api/notifications', () => {
       .set('Authorization', `Bearer ${tokenPour(dave, 'dave')}`);
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ count: 1, messages: 0 });
+    expect(res.body).toEqual({ count: 1, messages: 0, enabled: true });
   });
 
   test('PUT /read marque tout comme lu', async () => {
@@ -289,7 +289,7 @@ describe('API /api/notifications', () => {
     const count = await request(app)
       .get('/api/notifications/unread-count')
       .set('Authorization', `Bearer ${token}`);
-    expect(count.body).toEqual({ count: 0, messages: 0 });
+    expect(count.body).toEqual({ count: 0, messages: 0, enabled: true });
   });
 
   test('PUT /read refuse un type invalide', async () => {
@@ -560,7 +560,15 @@ describe('Messages non lus (pastille Messagerie)', () => {
       .get('/api/notifications/unread-count')
       .set('Authorization', `Bearer ${tokenPour(dave, 'dave')}`);
 
-    expect(res.body).toEqual({ count: 0, messages: 1 });
+    expect(res.body).toEqual({ count: 0, messages: 1, enabled: true });
+  });
+
+    test('la pastille Messagerie ne dépend pas du réglage des notifications', async () => {
+    notificationService.setEnabled(dave, false);
+    const conv = creerConversation([alice, dave]);
+    envoyerMessage(conv, alice);
+
+    expect(await notificationService.countUnreadMessages(dave)).toBe(1);
   });
 });
 
@@ -676,3 +684,106 @@ describe('Sécurité : blocages, visibilité et publications supprimées', () =>
     console_.mockRestore();
   });
 });
+
+describe('Activation / désactivation des notifications', () => {
+  test('les notifications sont activées par défaut', () => {
+    expect(notificationService.isEnabled(dave)).toBe(true);
+  });
+
+  test('désactivées : aucune nouvelle notification n\'est créée', () => {
+    notificationService.setEnabled(dave, false);
+
+    const id = notificationService.creerNotification(dave, alice, 'like', 10);
+
+    expect(id).toBeNull();
+    expect(lignesNotification(dave)).toHaveLength(0);
+  });
+
+  test('désactiver ne concerne que l\'utilisateur qui l\'a demandé', () => {
+    notificationService.setEnabled(dave, false);
+
+    notificationService.creerNotification(bob, alice, 'like', 10);
+
+    expect(lignesNotification(bob)).toHaveLength(1);
+  });
+
+  test('réactivées : les notifications reprennent', () => {
+    notificationService.setEnabled(dave, false);
+    notificationService.setEnabled(dave, true);
+
+    notificationService.creerNotification(dave, alice, 'like', 10);
+
+    expect(lignesNotification(dave)).toHaveLength(1);
+  });
+
+  test('les notifications déjà reçues restent visibles après désactivation', async () => {
+    notificationService.creerNotification(dave, alice, 'like', 10);
+
+    notificationService.setEnabled(dave, false);
+
+    const liste = await notificationService.getMyNotifications(dave);
+    expect(liste).toHaveLength(1);
+  });
+
+  test('refuse un réglage qui n\'est pas un booléen', () => {
+    expect(() => notificationService.setEnabled(dave, 'non')).toThrow(
+      'Le réglage doit être true ou false'
+    );
+  });
+
+  test('PUT /settings désactive puis réactive, visible dans unread-count', async () => {
+    const token = tokenPour(dave, 'dave');
+
+    const off = await request(app)
+      .put('/api/notifications/settings')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ enabled: false });
+    expect(off.status).toBe(200);
+    expect(off.body).toEqual({ enabled: false });
+
+    const etatOff = await request(app)
+      .get('/api/notifications/unread-count')
+      .set('Authorization', `Bearer ${token}`);
+    expect(etatOff.body.enabled).toBe(false);
+
+    await request(app)
+      .put('/api/notifications/settings')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ enabled: true });
+
+    const etatOn = await request(app)
+      .get('/api/notifications/unread-count')
+      .set('Authorization', `Bearer ${token}`);
+    expect(etatOn.body.enabled).toBe(true);
+  });
+
+  test('PUT /settings refuse une valeur qui n\'est pas un booléen', async () => {
+    const res = await request(app)
+      .put('/api/notifications/settings')
+      .set('Authorization', `Bearer ${tokenPour(dave, 'dave')}`)
+      .send({ enabled: 'oui' });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('PUT /settings refuse l\'accès sans token', async () => {
+    const res = await request(app)
+      .put('/api/notifications/settings')
+      .send({ enabled: false });
+
+    expect(res.status).toBe(401);
+  });
+});
+
+  test('PUT /settings ne révèle pas les détails SQL en cas d\'erreur interne', async () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    const res = await request(app)
+      .put('/api/notifications/settings')
+      .set('Authorization', `Bearer ${tokenPour(99999, 'fantome')}`)
+      .send({ enabled: false });
+
+    expect(res.status).toBe(500);
+    expect(res.body.error).not.toMatch(/FOREIGN KEY|SQLITE/i);
+    spy.mockRestore();
+  });

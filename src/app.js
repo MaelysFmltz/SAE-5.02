@@ -190,6 +190,7 @@ app.get('/messages/:idConversation', authMiddleware, async (req, res) => {
 app.get('/notifications', authMiddleware, async (req, res) => {
   try {
     const notifications = await notificationService.getMyNotifications(req.user.idUser);
+    const enabled = notificationService.isEnabled(req.user.idUser);
     // On marque tout comme lu APRÈS avoir récupéré la liste,
     // pour que les non lues restent mises en évidence à cet affichage
     await notificationService.markAllAsRead(req.user.idUser);
@@ -197,6 +198,7 @@ app.get('/notifications', authMiddleware, async (req, res) => {
     res.render('notification', {
       user: req.user,
       notifications,
+      enabled,
       activeTab: 'notifications'
     });
   } catch (err) {
@@ -204,6 +206,7 @@ app.get('/notifications', authMiddleware, async (req, res) => {
     res.render('notification', {
       user: req.user,
       notifications: [],
+      enabled: true,
       activeTab: 'notifications'
     });
   }

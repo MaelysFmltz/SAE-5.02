@@ -177,6 +177,28 @@ function countUnreadMessageConversations(idUser) {
   return row.total;
 }
 
+/**
+ * Vrai si l'utilisateur reçoit des notifications.
+ * Activées par défaut : tant qu'il n'a rien réglé, il n'y a pas de ligne.
+ */
+function isEnabled(idUser) {
+  const row = db.prepare(
+    "SELECT actif FROM PreferenceNotification WHERE idUser = ? AND categorie = 'toutes'"
+  ).get(idUser);
+  return !row || row.actif === 1;
+}
+
+/**
+ * Active (true) ou désactive (false) les notifications d'un utilisateur
+ */
+function setEnabled(idUser, actif) {
+  return db.prepare(
+    `INSERT INTO PreferenceNotification (idUser, categorie, actif)
+     VALUES (?, 'toutes', ?)
+     ON CONFLICT(idUser, categorie) DO UPDATE SET actif = excluded.actif`
+  ).run(idUser, actif ? 1 : 0);
+}
+
 module.exports = {
   createNotification,
   exists,
@@ -190,5 +212,7 @@ module.exports = {
   getCommentAuthor,
   getCommentInfo,
   isLikedBy,
-  isCommentLikedBy
+  isCommentLikedBy,
+  isEnabled,
+  setEnabled
 };

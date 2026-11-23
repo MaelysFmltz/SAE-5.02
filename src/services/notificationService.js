@@ -59,6 +59,11 @@ function creerNotification(idDestinataire, idActeur, type, idSource = null) {
       return null;
     }
 
+    // Notifications désactivées par le destinataire : on ne crée rien
+    if (!notificationModel.isEnabled(idDestinataire)) {
+      return null;
+    }
+
     if (
       TYPES_SANS_DOUBLON.includes(type) &&
       notificationModel.exists(idDestinataire, idActeur, type, idSource)
@@ -235,6 +240,25 @@ async function countUnreadMessages(idUser) {
   return notificationModel.countUnreadMessageConversations(idUser);
 }
 
+/**
+ * Vrai si l'utilisateur reçoit des notifications (activées par défaut)
+ */
+function isEnabled(idUser) {
+  return notificationModel.isEnabled(idUser);
+}
+
+/**
+ * Active ou désactive les notifications de l'utilisateur.
+ * Désactivées : plus aucune NOUVELLE notification n'est créée ; celles déjà reçues restent.
+ */
+function setEnabled(idUser, enabled) {
+  if (typeof enabled !== 'boolean') {
+    throw erreurValidation('Le réglage doit être true ou false');
+  }
+  notificationModel.setEnabled(idUser, enabled);
+  return enabled;
+}
+
 module.exports = {
   TYPES_VALIDES,
   creerNotification,
@@ -245,5 +269,7 @@ module.exports = {
   countUnread,
   countUnreadMessages,
   markAllAsRead,
-  markAsRead
+  markAsRead,
+  isEnabled,
+  setEnabled
 };
