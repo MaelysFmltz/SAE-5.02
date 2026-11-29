@@ -412,4 +412,41 @@ app.use('/api/blocks', blockRoutes);
 if (reportRoutes) app.use('/api/signalements', reportRoutes);
 if (adminRoutes) app.use('/api/admin', adminRoutes);
 
+// 5. Route API inconnue : réponse JSON (au lieu de la page HTML par défaut d'Express)
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'Route introuvable' });
+});
+
+// 6. Gestionnaire d'erreurs global : rattrape ce qui n'a pas été géré plus haut
+// (JSON mal formé, corps trop volumineux, exception imprévue...).
+// Jamais de pile d'appels ni de chemin de fichier renvoyé au client : détail uniquement dans les logs.
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  const statut = err.status || err.statusCode;
+  let code = 500;
+  let message = 'Une erreur interne est survenue.';
+
+  if (err.type === 'entity.parse.failed') {
+    code = 400;
+    message = 'Corps de requête invalide (JSON mal formé)';
+  } else if (err.type === 'entity.too.large') {
+    code = 413;
+    message = 'Requête trop volumineuse';
+  } else if (Number.isInteger(statut) && statut >= 400 && statut < 500) {
+    code = statut;
+    message = 'Requête invalide';
+  } else {
+    console.error(`Erreur non gérée ${req.method} ${req.originalUrl} :`, err);
+  }
+
+  if (req.originalUrl.startsWith('/api/')) {
+    return res.status(code).json({ error: message });
+  }
+  return res.status(code).type('text/plain').send(message);
+});
+
 module.exports = app;

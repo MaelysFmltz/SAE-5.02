@@ -11,6 +11,7 @@ const { sanitizeText } = require('../utils/validationUtils');
 const db = require('../config/database');
 const conversationMemberModel = require('../models/conversationMemberModel');
 const messageReactionModel = require('../models/messageReactionModel');
+const notificationService = require('./notificationService');
 
 const CONTENU_MAX_LENGTH = 2000;
 
@@ -227,6 +228,10 @@ async function reagirMessage(idConversation, idUser, idMessage, emoji) {
     messageReactionModel.removeReaction(idMessage, idUser);
   } else {
     messageReactionModel.setReaction(idMessage, idUser, emoji);
+    // Nouvelle réaction (pas un simple changement d'emoji) : on prévient l'auteur
+    if (!existante) {
+      notificationService.notifierReactionMessage(idConversation, idMessage, idUser);
+    }
   }
 
   return avecReactions(messageModel.getMessageById(idMessage), idUser);

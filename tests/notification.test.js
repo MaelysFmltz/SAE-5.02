@@ -787,3 +787,112 @@ describe('Activation / désactivation des notifications', () => {
     expect(res.body.error).not.toMatch(/FOREIGN KEY|SQLITE/i);
     spy.mockRestore();
   });
+describe('Notification de réaction à un message', () => {
+  const conversationService = require('../src/services/conversationService');
+
+  afterEach(() => {
+    db.exec('DELETE FROM MessageReaction');
+    db.exec('DELETE FROM Blocage');
+    db.exec('DELETE FROM Message');
+    db.exec('DELETE FROM ConversationMembre');
+  });
+
+  function notifsReaction(idUser) {
+    return lignesNotification(idUser).filter((n) => n.type === 'reaction_message');
+  }
+
+  test('réagir au message de quelqu\'un le notifie, avec un lien vers la conversation', async () => {
+    const idConv = await conversationService.createDirectConversation(alice, bob);
+    const msg = await messageService.sendMessage(idConv, bob, 'salut');
+
+    await messageService.reagirMessage(idConv, alice, msg.idMessage, '❤️');
+
+    const lignes = notifsReaction(bob);
+    expect(lignes).toHaveLength(1);
+    expect(lignes[0]).toMatchObject({ idActeur: alice, idSource: idConv, lu: 0 });
+
+    const [groupe] = await notificationService.getMyNotifications(bob);
+    expect(groupe.texte).toBe('alice a réagi à votre message');
+    expect(groupe.lien).toBe(`/messages/${idConv}`);
+  });
+
+  test('réagir à son propre message ne notifie personne', async () => {
+    const idConv = await conversationService.createDirectConversation(alice, bob);
+    const msg = await messageService.sendMessage(idConv, alice, 'salut');
+
+    await messageService.reagirMessage(idConv, alice, msg.idMessage, '👍');
+
+    expect(notifsReaction(alice)).toHaveLength(0);
+    expect(notifsReaction(bob)).toHaveLength(0);
+  });
+
+  test('changer d\'emoji, retirer puis remettre : pas de nouvelle notification tant que la première n\'est pas lue', async () => {
+    const idConv = await conversationService.createDirectConversation(alice, bob);
+    const msg = await messageService.sendMessage(idConv, bob, 'salut');
+
+    await messageService.reagirMessage(idConv, alice, msg.idMessage, '❤️');
+    await messageService.reagirMessage(idConv, alice, msg.idMessage, '😂'); // changement
+    await messageService.reagirMessage(idConv, alice, msg.idMessage, '😂'); // retrait
+    await messageService.reagirMessage(idConv, alice, msg.idMessage, '😮'); // remise
+    expect(notifsReaction(bob)).toHaveLength(1);
+
+    // Une fois lue, une nouvelle réaction notifie à nouveau
+    await notificationService.markAllAsRead(bob);
+    const msg2 = await messageService.sendMessage(idConv, bob, 'encore');
+    await messageService.reagirMessage(idConv, alice, msg2.idMessage, '👍');
+    expect(notifsReaction(bob)).toHaveLength(2);
+  });
+
+  test('pas de notification si l\'auteur a désactivé ses notifications', async () => {
+    const idConv = await conversationService.createDirectConversation(alice, bob);
+    const msg = await messageService.sendMessage(idConv, bob, 'salut');
+    notificationService.setEnabled(bob, false);
+
+    await messageService.reagirMessage(idConv, alice, msg.idMessage, '❤️');
+
+    expect(notifsReaction(bob)).toHaveLength(0);
+  });
+
+  test('groupe : pas de notification entre deux membres dont l\'un a bloqué l\'autre', async () => {
+    const idConv = await conversationService.createGroupConversation(alice, [bob, carla], 'Groupe');
+    const msg = await messageService.sendMessage(idConv, bob, 'salut');
+    db.prepare('INSERT INTO Blocage (idUserBloqueur, idUserBloque) VALUES (?, ?)').run(bob, carla);
+
+    await messageService.reagirMessage(idConv, carla, msg.idMessage, '❤️');
+
+    expect(notifsReaction(bob)).toHaveLength(0);
+  });
+
+  test('groupe : pas de notification si l\'auteur a quitté le groupe', async () => {
+    const idConv = await conversationService.createGroupConversation(alice, [bob, carla], 'Groupe');
+    const msg = await messageService.sendMessage(idConv, bob, 'salut');
+    await conversationService.leaveGroup(idConv, bob);
+
+    await messageService.reagirMessage(idConv, carla, msg.idMessage, '❤️');
+
+    expect(notifsReaction(bob)).toHaveLength(0);
+  });
+
+  test('pas de notification si l\'auteur a effacé cette conversation de son côté', async () => {
+    const idConv = await conversationService.createDirectConversation(alice, bob);
+    const msg = await messageService.sendMessage(idConv, bob, 'salut');
+    await conversationService.masquerConversation(idConv, bob);
+
+    await messageService.reagirMessage(idConv, alice, msg.idMessage, '❤️');
+
+    expect(notifsReaction(bob)).toHaveLength(0);
+  });
+
+  test('API : PUT réaction déclenche la notification', async () => {
+    const idConv = await conversationService.createDirectConversation(alice, bob);
+    const msg = await messageService.sendMessage(idConv, bob, 'salut');
+
+    const res = await request(app)
+      .put(`/api/conversations/${idConv}/messages/${msg.idMessage}/reaction`)
+      .set('Authorization', `Bearer ${tokenPour(alice, 'alice')}`)
+      .send({ emoji: '❤️' });
+
+    expect(res.status).toBe(200);
+    expect(notifsReaction(bob)).toHaveLength(1);
+  });
+});

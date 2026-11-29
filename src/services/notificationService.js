@@ -24,6 +24,12 @@ const TYPES_SANS_DOUBLON = [
   'like_commentaire'
 ];
 
+// Pour ces types, pas de nouvelle notification tant que la précédente
+// (même personne, même source) n'a pas été lue (évite réaction / retrait / réaction)
+const TYPES_SANS_DOUBLON_NON_LU = [
+  'reaction_message'
+];
+
 /**
  * Erreur dont le message peut être renvoyé tel quel au client (saisie invalide)
  */
@@ -67,6 +73,13 @@ function creerNotification(idDestinataire, idActeur, type, idSource = null) {
     if (
       TYPES_SANS_DOUBLON.includes(type) &&
       notificationModel.exists(idDestinataire, idActeur, type, idSource)
+    ) {
+      return null;
+    }
+
+    if (
+      TYPES_SANS_DOUBLON_NON_LU.includes(type) &&
+      notificationModel.existsUnread(idDestinataire, idActeur, type, idSource)
     ) {
       return null;
     }
@@ -234,6 +247,22 @@ function notifierCommentaire(idPubli, idActeur, idParent = null) {
 }
 
 /**
+ * À appeler après une réaction posée sur un message.
+ * Notifie l'auteur du message (idSource = la conversation), sauf s'il a quitté
+ * la conversation ou effacé cette partie de l'historique pour lui-même.
+ */
+function notifierReactionMessage(idConversation, idMessage, idActeur) {
+  try {
+    const cible = notificationModel.getMessageAuthorIfVisible(idConversation, idMessage);
+    if (cible) {
+      creerNotification(cible, idActeur, 'reaction_message', idConversation);
+    }
+  } catch (err) {
+    console.error('Erreur notification réaction message :', err.message);
+  }
+}
+
+/**
  * Nombre de conversations avec des messages non lus (pastille du bouton Messagerie)
  */
 async function countUnreadMessages(idUser) {
@@ -270,6 +299,7 @@ module.exports = {
   countUnreadMessages,
   markAllAsRead,
   markAsRead,
+  notifierReactionMessage,
   isEnabled,
   setEnabled
 };

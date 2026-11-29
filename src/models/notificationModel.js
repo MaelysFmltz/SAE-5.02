@@ -35,6 +35,17 @@ function exists(idUser, idActeur, type, idSource = null) {
 }
 
 /**
+ * Vrai si une notification identique existe déjà et n'a pas encore été lue
+ */
+function existsUnread(idUser, idActeur, type, idSource = null) {
+  const row = db.prepare(
+    `SELECT 1 FROM Notification
+     WHERE idUser = ? AND idActeur = ? AND type = ? AND idSource IS ? AND lu = 0`
+  ).get(idUser, idActeur, type, idSource);
+  return !!row;
+}
+
+/**
  * Liste les notifications d'un utilisateur, GROUPÉES par (type, idSource).
  * Pour chaque groupe : nombre de notifications, nombre de personnes différentes,
  * nombre de non lues, date de la plus récente et pseudo du dernier acteur.
@@ -100,6 +111,21 @@ function markGroupAsRead(idUser, type, idSource = null) {
     `UPDATE Notification SET lu = 1
      WHERE idUser = ? AND type = ? AND idSource IS ? AND lu = 0`
   ).run(idUser, type, idSource);
+}
+
+/**
+ * Auteur d'un message, uniquement s'il est encore membre de la conversation
+ * et n'a pas effacé ce message de son historique (sinon null)
+ */
+function getMessageAuthorIfVisible(idConversation, idMessage) {
+  const row = db.prepare(
+    `SELECT m.idUser
+     FROM Message m
+     JOIN ConversationMembre cm ON cm.idConversation = m.idConversation AND cm.idUser = m.idUser
+     WHERE m.idMessage = ? AND m.idConversation = ?
+       AND m.idMessage > COALESCE(cm.idMessageMasqueJusqua, 0)`
+  ).get(idMessage, idConversation);
+  return row ? row.idUser : null;
 }
 
 /**
@@ -202,6 +228,8 @@ function setEnabled(idUser, actif) {
 module.exports = {
   createNotification,
   exists,
+  existsUnread,
+  getMessageAuthorIfVisible,
   sontBloques,
   getGroupedByUser,
   countUnreadGroups,
