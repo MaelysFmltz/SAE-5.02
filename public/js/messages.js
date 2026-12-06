@@ -17,7 +17,7 @@
   const chatInput = document.getElementById('chat-input');
   const btnGroupMembers = document.getElementById('btn-group-members');
   const btnDeleteConversation = document.getElementById('btn-delete-conversation');
-  const headerTitle = document.querySelector('.header-title');
+  const headerTitle = document.querySelector('.app-header__title');
 
   const POLL_INTERVAL_MS = 3000;
 

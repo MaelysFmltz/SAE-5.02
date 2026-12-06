@@ -2,78 +2,28 @@
    VARIABLES THÉMATIQUES
 ========================================== */
 
+/* Alias vers la charte commune (style.css), conservés pour ne pas
+   réécrire toutes les règles du profil. */
 :root {
-    --profile-card-bg: #14161f;
-    --profile-box-bg: #1b1e2a;
-    --profile-border: #282c3c;
-    --profile-border-subtle: #373c50;
-    --profile-accent: #9046eb;
-    --profile-text-bright: #ffffff;
-    --profile-text-muted: #8b92a5;
-    --profile-text-dimmed: #686e82;
+    --profile-card-bg: var(--bg-surface);
+    --profile-box-bg: var(--bg-elevated);
+    --profile-border: var(--border-color);
+    --profile-border-subtle: var(--border-strong);
+    --profile-accent: var(--accent);
+    --profile-text-bright: var(--text-primary);
+    --profile-text-muted: var(--text-secondary);
+    --profile-text-dimmed: var(--text-muted);
 }
 
 /* ==========================================
    CENTRAGE GLOBAL
 ========================================== */
 
-.profile-header,
 .profile-container {
     width: 100%;
-    max-width: 430px;
+    max-width: var(--page-width);
     margin: 0 auto;
     box-sizing: border-box;
-}
-
-/* ==========================================
-   EN-TÊTE
-========================================== */
-
-.profile-header {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--profile-border);
-}
-
-.header-title {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    margin: 0;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--profile-text-bright);
-}
-
-.icon-btn {
-    color: var(--profile-text-muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--profile-card-bg);
-    border: 1px solid var(--profile-border);
-    text-decoration: none;
-    z-index: 2;
-    transition:
-        color 0.2s,
-        border-color 0.2s,
-        background-color 0.2s;
-}
-
-.icon-btn:hover {
-    color: var(--profile-text-bright);
-    border-color: var(--profile-border-subtle);
-    background: var(--profile-box-bg);
-}
-
-.header-spacer {
-    width: 36px;
 }
 
 /* ==========================================

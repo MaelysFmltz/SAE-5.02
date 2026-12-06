@@ -121,33 +121,37 @@
 <body>
   <div class="app-container no-bottom-nav">
 
-    <header class="messages-header">
-      <a href="/messages" class="icon-btn" title="Retour aux messages">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-      </a>
-      <h1 class="header-title"><%= titreConversation %></h1>
-      <% if (estGroupe) { %>
-        <button type="button" id="btn-group-members" class="icon-btn" title="Membres du groupe">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+    <header class="app-header">
+      <div class="app-header__inner">
+        <a href="/messages" class="header-btn" title="Retour aux messages" aria-label="Retour aux messages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-        </button>
-      <% } else { %>
-        <button type="button" id="btn-delete-conversation" class="icon-btn" title="Supprimer la conversation">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-            <path d="M10 11v6"></path>
-            <path d="M14 11v6"></path>
-            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-          </svg>
-        </button>
-      <% } %>
+        </a>
+        <h1 class="app-header__title"><%= titreConversation %></h1>
+        <div class="app-header__actions">
+          <% if (estGroupe) { %>
+            <button type="button" id="btn-group-members" class="header-btn" title="Membres du groupe" aria-label="Membres du groupe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </button>
+          <% } else { %>
+            <button type="button" id="btn-delete-conversation" class="header-btn header-btn--danger" title="Supprimer la conversation" aria-label="Supprimer la conversation">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
+          <% } %>
+        </div>
+      </div>
     </header>
 
     <% if (estGroupe && membres) { %>

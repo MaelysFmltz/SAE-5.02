@@ -2,106 +2,15 @@
    PAGE POST
 ============================================================ */
 
-.post-page-header {
-    height: 67px;
-
-    background: #14141c;
-
-    border-bottom: 1px solid #292936;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: space-between;
-
-    padding: 0 32px;
-}
-
-
-.post-page-logo {
-    display: flex;
-
-    align-items: center;
-
-    gap: 12px;
-}
-
-
-.post-page-logo img {
-    width: 38px;
-    height: 38px;
-
-    border-radius: 9px;
-
-    object-fit: cover;
-}
-
-
-.post-page-logo span {
-    color: #d83ca9;
-
-    font-size: 18px;
-
-    font-weight: bold;
-
-    letter-spacing: 1px;
-}
-
-
-.post-page-user {
-    display: flex;
-
-    align-items: center;
-
-    gap: 15px;
-
-    color: #9b9aaa;
-}
-
-
-.post-page-user strong {
-    color: #ffffff;
-}
-
-
-.logout {
-    background: #1b1b26;
-
-    border: 1px solid #2d2d3c;
-
-    color: #ffffff;
-
-    padding: 9px 16px;
-
-    border-radius: 7px;
-
-    font-weight: bold;
-
-    cursor: pointer;
-}
-
-
-.logout:hover {
-    background: #252532;
-}
-
-
 /* ============================================================
    PAGE
 ============================================================ */
 
 .post-page-main {
-    width: min(900px, 94%);
-
-    margin: 40px auto 100px;
-}
-
-
-.post-page-main h1 {
-    font-size: 25px;
-
-    margin-bottom: 25px;
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 20px 16px 24px;
 }
 
 
@@ -282,34 +191,6 @@ select {
 
 @media (max-width: 600px) {
 
-    .post-page-header {
-        padding: 0 15px;
-    }
-
-
-    .post-page-user {
-        gap: 8px;
-    }
-
-
-    .post-page-user > strong,
-    .post-page-user {
-        font-size: 13px;
-    }
-
-
-    .logout {
-        padding: 7px 10px;
-    }
-
-
-    .post-page-main {
-        width: 94%;
-
-        margin-top: 25px;
-    }
-
-
     .upload-box {
         padding: 20px;
     }
@@ -330,7 +211,8 @@ select {
     margin-top: 20px;
     padding: 15px;
     border-radius: 10px;
-    background: #f5f5f5;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
 }
 
 .preview-title {

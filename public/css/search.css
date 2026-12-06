@@ -1,20 +1,14 @@
 /* Centrage global du conteneur de recherche */
 .search-layout {
-  max-width: 935px;
-  margin: 0 auto;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-/* En-tête et champ de recherche */
-.search-header {
-  padding: 16px 20px;
-  background-color: var(--profile-bg, #0f111a);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  border-bottom: 1px solid var(--profile-border, #282c3c);
+/* Champ de recherche (dans l'en-tête commun) */
+.search-form {
+  flex: 1;
+  min-width: 0;
 }
 
 .search-input-wrapper {
@@ -73,7 +67,10 @@
 
 /* Conteneur principal */
 .search-content {
-  padding: 24px 20px 90px;
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 24px 16px 90px;
   flex: 1;
 }
 

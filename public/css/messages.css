@@ -1,20 +1,7 @@
 /* Liste des conversations */
-.messages-header {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--border-color);
+.conversations-list {
     width: 100%;
-    max-width: 430px;
-    margin: 0 auto;
-    box-sizing: border-box;
-  }
-  
-  .conversations-list {
-    width: 100%;
-    max-width: 430px;
+    max-width: var(--page-width);
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -105,7 +92,7 @@
      ça évite de dépendre d'une bottom-nav qui n'existe pas sur cette page. */
   .chat-container {
     width: 100%;
-    max-width: 430px;
+    max-width: var(--page-width);
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -258,26 +245,9 @@
     color: #ffffff;
   }
 
-  .icon-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: transparent;
-    border: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: var(--text-primary);
-  }
-
-  .icon-btn:hover {
-    background-color: var(--bg-surface);
-  }
-
   .group-members-preview {
     width: 100%;
-    max-width: 430px;
+    max-width: var(--page-width);
     margin: 0 auto;
     padding: 8px 20px;
     font-size: 0.8rem;

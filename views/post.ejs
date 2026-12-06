@@ -343,6 +343,18 @@
 <body>
   <div class="app-container">
 
+    <header class="app-header">
+      <div class="app-header__inner">
+        <a href="/home" class="header-btn" title="Retour" aria-label="Retour"
+          onclick="if (document.referrer.startsWith(location.origin)) { history.back(); return false; }">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </a>
+        <h1 class="app-header__title">Publication</h1>
+      </div>
+    </header>
+
     <main class="post-container">
       <div class="post-card" data-post-id="<%= post.idPubli %>" data-publication-id="<%= post.idPubli %>">
         

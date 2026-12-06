@@ -41,57 +41,21 @@
 
     <!-- HEADER -->
 
-    <header class="post-page-header">
-
-        <div class="post-page-logo">
-
-            <img
-                src="/images/logo.jpg"
-                alt="Pixora"
-            >
-
-            <span>
-                PIXORA
-            </span>
-
-        </div>
-
-
-        <div class="post-page-user">
-
-            Bonjour,
-            <strong>
-                <%= user.pseudo %>
-            </strong>
-
-
-            <form
-                action="/api/auth/logout"
-                method="POST"
-            >
-
-                <button
-                    type="submit"
-                    class="logout"
-                >
-                    Déconnexion
-                </button>
-
-            </form>
-
-        </div>
-
+    <header class="app-header">
+      <div class="app-header__inner">
+        <a href="/home" class="header-btn" title="Retour à l'accueil" aria-label="Retour à l'accueil">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </a>
+        <h1 class="app-header__title">Nouvelle publication</h1>
+      </div>
     </header>
 
 
     <!-- CONTENU -->
 
     <main class="post-page-main">
-
-        <h1>
-            Nouvelle publication
-        </h1>
-
 
         <section class="upload-box">
 
@@ -494,7 +458,7 @@
 
     <!-- NAVIGATION -->
 
-    <%- include('navbar') %>
+    <%- include('navbar', { active: 'create' }) %>
 
 
 </div>

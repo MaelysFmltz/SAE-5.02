@@ -137,30 +137,30 @@
   </style>
 </head>
 <body>
-  <div 
-    class="settings-container" 
-    data-current-user-id="<%= user.idUser %>" 
-    data-current-user-role="<%= user.role || 'user' %>"
-  >
-    <header class="settings-header">
-      <div class="header-left">
-        <a href="/profile" class="icon-btn" title="Retour au profil">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </a>
-        <h1 class="header-title">Paramètres</h1>
-      </div>
-      <div class="user-badge-info">
+  <header class="app-header app-header--wide">
+    <div class="app-header__inner">
+      <a href="/profile" class="header-btn" title="Retour au profil" aria-label="Retour au profil">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </a>
+      <h1 class="app-header__title">Paramètres</h1>
+      <div class="app-header__actions">
         <span class="badge-pseudo">@<%= user.pseudo %></span>
         <% if (user.role === 'admin') { %>
-          <span class="badge badge-admin">Admin</span>
+          <span class="role-badge role-badge--admin">Admin</span>
         <% } else if (user.role === 'moderator' || user.role === 'moderateur' || user.role === 'modo') { %>
-          <span class="badge badge-modo">Modo</span>
+          <span class="role-badge role-badge--modo">Modo</span>
         <% } %>
       </div>
-    </header>
+    </div>
+  </header>
+
+  <div
+  class="settings-container"
+  data-current-user-id="<%= user.idUser %>"
+  data-current-user-role="<%= user.role || 'user' %>"
+  >
 
     <div class="settings-layout">
       <aside class="settings-sidebar">
@@ -333,7 +333,7 @@
     </div>
   </div>
 
-  <%- include('navbar') %>
+  <%- include('navbar', { active: 'profile' }) %>
 
   <script>
     const navButtons = document.querySelectorAll('.nav-btn');
