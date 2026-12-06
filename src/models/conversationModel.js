@@ -65,6 +65,15 @@ function getConversationsForUser(idUser, options = {}) {
           AND cm2.idUser != ?
         LIMIT 1
       ) AS autrePseudo,
+      (
+        SELECT am.nomMedia
+        FROM ConversationMembre cm3
+        JOIN Profil ap ON ap.idUser = cm3.idUser
+        JOIN Media am ON am.idMedia = ap.idMedia
+        WHERE cm3.idConversation = c.idConversation
+          AND cm3.idUser != ?
+        LIMIT 1
+      ) AS autreAvatarNomMedia,
       EXISTS (
         SELECT 1 FROM Message m2
         WHERE m2.idConversation = c.idConversation
@@ -85,7 +94,7 @@ function getConversationsForUser(idUser, options = {}) {
       ${inclureMasquees ? '' : 'AND cm.masquee = 0'}
     ORDER BY dateDernierMessage DESC, c.dateCreation DESC
   `;
-  return db.prepare(query).all(idUser, idUser, idUser);
+  return db.prepare(query).all(idUser, idUser, idUser, idUser);
 }
 
 /**

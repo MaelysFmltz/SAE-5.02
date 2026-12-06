@@ -232,6 +232,13 @@ function findWithOriginal(idPubli) {
             om.typeMedia AS originalTypeMedia,
 
             u.pseudo AS auteurPseudo,
+            (
+                SELECT am.nomMedia
+                FROM Profil ap
+                JOIN Media am ON am.idMedia = ap.idMedia
+                WHERE ap.idUser = p.idUser
+                LIMIT 1
+            ) AS auteurAvatarNomMedia,
             originalUser.pseudo AS auteurOriginalPseudo
 
         FROM Publication p
@@ -460,6 +467,13 @@ function findByUserId(idUser) {
             p.commentairesActifs,
 
             u.pseudo AS auteurPseudo,
+            (
+                SELECT am.nomMedia
+                FROM Profil ap
+                JOIN Media am ON am.idMedia = ap.idMedia
+                WHERE ap.idUser = p.idUser
+                LIMIT 1
+            ) AS auteurAvatarNomMedia,
 
             m.nomMedia,
             m.typeMedia,

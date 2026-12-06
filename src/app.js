@@ -80,9 +80,10 @@ app.get('/home', authMiddleware, (req, res) => {
     }
 
     const suggestions = db.prepare(`
-      SELECT u.idUser, u.pseudo, u.role, p.bio
+      SELECT u.idUser, u.pseudo, u.role, p.bio, m.nomMedia AS avatarNomMedia
       FROM Utilisateur u
       LEFT JOIN Profil p ON u.idUser = p.idUser
+      LEFT JOIN Media m ON m.idMedia = p.idMedia
       WHERE u.idUser != ?
         AND u.idUser NOT IN (
           SELECT idUserBloque FROM Blocage WHERE idUserBloqueur = ?
@@ -173,6 +174,7 @@ app.get('/messages/:idConversation', authMiddleware, async (req, res) => {
       idConversation,
       titreConversation: conv ? (conv.titreGroupe || conv.autrePseudo || 'Discussion') : 'Discussion',
       estGroupe: !!(conv && conv.titreGroupe),
+      avatarConversation: conv && !conv.titreGroupe ? conv.autreAvatarNomMedia : null,
       estCreateurCourant,
       membres: membres || [],
       messages: messages || [],

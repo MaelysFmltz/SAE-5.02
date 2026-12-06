@@ -522,6 +522,13 @@ function getFeedForUser(idUser) {
             p.commentairesActifs,
 
             u.pseudo AS auteurPseudo,
+            (
+                SELECT am.nomMedia
+                FROM Profil ap
+                JOIN Media am ON am.idMedia = ap.idMedia
+                WHERE ap.idUser = p.idUser
+                LIMIT 1
+            ) AS auteurAvatarNomMedia,
 
             m.nomMedia,
             m.typeMedia,
