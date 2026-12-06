@@ -99,35 +99,41 @@
 
   <main class="feed-container">
 
-    <div class="card">
+    <!-- =====================================================
+         MEMBRES À DÉCOUVRIR (rangée façon « stories »)
+    ====================================================== -->
 
-      <h2>
-        Fil d'actualité
-      </h2>
+    <% if (typeof suggestions !== 'undefined' && suggestions && suggestions.length > 0) { %>
+      <section class="stories" aria-label="Membres à découvrir">
+        <% suggestions.forEach(function(u) { %>
+          <a href="/profile/<%= encodeURIComponent(u.pseudo) %>" class="story" title="<%= u.bio || u.pseudo %>">
+            <%- include('partials/avatar', { src: u.avatarNomMedia, pseudo: u.pseudo, size: 'lg', ring: true }) %>
+            <span class="story__name"><%= u.pseudo %></span>
+          </a>
+        <% }); %>
+      </section>
+    <% } %>
 
-      <p>
-        Découvre les dernières publications de Pixora.
-      </p>
+    <!-- =====================================================
+         ONGLETS : POUR VOUS / ABONNEMENTS
+    ====================================================== -->
 
-      <nav class="feed-filters" aria-label="Filtrer les publications">
-        <a
-          class="feed-filter <%= feedFilter !== 'following' ? 'active' : '' %>"
-          href="/home"
-          <%= feedFilter !== 'following' ? 'aria-current="page"' : '' %>
-        >
-          Toutes les publications
-        </a>
-        <a
-          class="feed-filter <%= feedFilter === 'following' ? 'active' : '' %>"
-          href="/home?filter=following"
-          <%= feedFilter === 'following' ? 'aria-current="page"' : '' %>
-        >
-          Abonnements
-        </a>
-      </nav>
-
-    </div>
-
+    <nav class="segmented feed-filters" aria-label="Filtrer les publications">
+      <a
+        class="segmented__item <%= feedFilter !== 'following' ? 'active' : '' %>"
+        href="/home"
+        <%= feedFilter !== 'following' ? 'aria-current="page"' : '' %>
+      >
+        Pour vous
+      </a>
+      <a
+        class="segmented__item <%= feedFilter === 'following' ? 'active' : '' %>"
+        href="/home?filter=following"
+        <%= feedFilter === 'following' ? 'aria-current="page"' : '' %>
+      >
+        Abonnements
+      </a>
+    </nav>
 
     <!-- =====================================================
          LISTE DES PUBLICATIONS
@@ -140,7 +146,7 @@
         <%- include('partials/publicationCard', {
           publication,
           canDelete: !!(user && Number(user.idUser) === Number(publication.idUser)),
-          mediaLinkHref: '/profile/' + encodeURIComponent(publication.auteurPseudo),
+          mediaLinkHref: '/publication/' + publication.idPubli,
           imgClass: 'feed-post-image',
           videoClass: 'feed-post-video',
           linkifyHashtags: typeof linkifyHashtags === 'function' ? linkifyHashtags : null
@@ -148,94 +154,26 @@
 
       <% }); %>
 
-
     <% } else { %>
 
-      <div class="card">
-
+      <div class="empty-state">
+        <div class="empty-state__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+            <circle cx="9" cy="9" r="2"></circle>
+            <path d="M21 15l-5-5L5 21"></path>
+          </svg>
+        </div>
+        <h3><%= feedFilter === 'following' ? 'Rien de nouveau ici' : 'Aucune publication' %></h3>
         <p>
           <%= feedFilter === 'following'
-            ? 'Aucune publication des personnes que vous suivez pour le moment.'
-            : 'Aucune publication pour le moment.' %>
+            ? "Les personnes que vous suivez n'ont encore rien publié."
+            : 'Soyez le premier à partager quelque chose !' %>
         </p>
-
+        <a href="/publication/create" class="btn btn--primary">Créer une publication</a>
       </div>
 
     <% } %>
-
-
-    <!-- =====================================================
-         DÉCOUVRIR DES MEMBRES
-    ====================================================== -->
-
-    <section class="discover-section">
-
-      <h4 class="section-title">
-        Découvrir des membres
-      </h4>
-
-      <div class="user-list">
-
-        <% if (typeof suggestions !== 'undefined' && suggestions && suggestions.length > 0) { %>
-
-          <% suggestions.forEach(function(u) { %>
-
-            <a
-              href="/profile/<%= u.pseudo %>"
-              class="user-card-link"
-            >
-
-              <div class="user-mini-avatar">
-
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-
-                  <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-
-                </svg>
-
-              </div>
-
-
-              <div class="user-info">
-
-                <span class="user-pseudo">
-                  @<%= u.pseudo %>
-                </span>
-
-                <% if (u.bio) { %>
-
-                  <span class="user-bio">
-                    <%= u.bio.slice(0, 45) %><%= u.bio.length > 45 ? '...' : '' %>
-                  </span>
-
-                <% } %>
-
-              </div>
-
-
-              <span class="view-arrow">
-                ›
-              </span>
-
-            </a>
-
-          <% }); %>
-
-
-        <% } else { %>
-
-          <p class="empty-users">
-            Aucun autre membre inscrit pour le moment.
-          </p>
-
-        <% } %>
-
-      </div>
-
-    </section>
 
 
   </main>

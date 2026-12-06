@@ -29,6 +29,7 @@
         
         <div class="post-header">
           <a href="/profile/<%= post.auteurPseudo %>" class="post-author">
+            <%- include('partials/avatar', { src: post.auteurAvatarNomMedia, pseudo: post.auteurPseudo, size: 'sm', ring: true }) %>
             <strong><%= post.auteurPseudo || 'Utilisateur #' + post.idUser %></strong>
           </a>
 

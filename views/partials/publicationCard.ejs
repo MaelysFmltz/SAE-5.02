@@ -12,81 +12,84 @@
  */
 %>
 
+<%
+  // Date relative (« il y a 3 h ») avec la date complète en info-bulle
+  let dateIso = '';
+  let dateComplete = '';
+  let dateRelative = '';
+  if (publication.datePubli) {
+    const brute = String(publication.datePubli);
+    const d = new Date(brute.includes('T') ? brute : brute.replace(' ', 'T') + 'Z');
+    if (!Number.isNaN(d.getTime())) {
+      dateIso = d.toISOString();
+      dateComplete = d.toLocaleString('fr-FR', {
+        timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+      const minutes = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+      if (minutes < 1) dateRelative = "à l'instant";
+      else if (minutes < 60) dateRelative = 'il y a ' + minutes + ' min';
+      else if (minutes < 60 * 24) dateRelative = 'il y a ' + Math.round(minutes / 60) + ' h';
+      else if (minutes < 60 * 24 * 7) dateRelative = 'il y a ' + Math.round(minutes / 1440) + ' j';
+      else dateRelative = d.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+  }
+  const libellesType = { repost: 'Repost', duo: 'Duo', collage: 'Collage' };
+%>
+
 <article
   class="publication-card"
   data-publication-id="<%= publication.idPubli %>"
 >
 
-  <!-- AUTEUR + TYPE + SUPPRESSION / SIGNALEMENT -->
-  <div class="publication-header" style="display: flex; align-items: center; justify-content: space-between;">
+  <!-- AUTEUR + DATE + TYPE + SUPPRESSION / SIGNALEMENT -->
+  <header class="publication-header">
 
-    <div style="display: flex; align-items: center; gap: 10px;">
-      <a
-        href="/profile/<%= encodeURIComponent(publication.auteurPseudo) %>"
-        style="color: inherit; text-decoration: none;"
-      >
-        <strong>@<%= publication.auteurPseudo %></strong>
-      </a>
-
-      <span class="publication-type">
-        <% if (publication.typePublication === 'repost') { %>
-          🔁 Repost
-        <% } else if (publication.typePublication === 'duo') { %>
-          🎭 Duo
-        <% } else if (publication.typePublication === 'collage') { %>
-          🧩 Collage
-        <% } else { %>
-          Publication
+    <a class="publication-author" href="/profile/<%= encodeURIComponent(publication.auteurPseudo) %>">
+      <%- include('avatar', { src: publication.auteurAvatarNomMedia, pseudo: publication.auteurPseudo, size: 'sm', ring: true }) %>
+      <span class="publication-author__meta">
+        <strong><%= publication.auteurPseudo %></strong>
+        <% if (dateRelative) { %>
+          <time class="publication-date" datetime="<%= dateIso %>" title="Publié le <%= dateComplete %>"><%= dateRelative %></time>
         <% } %>
       </span>
-    </div>
+    </a>
 
-    <div>
-      <% if (canDelete) { %>
-        <button
-          type="button"
-          class="delete-post"
-          data-id="<%= publication.idPubli %>"
-        >
-          Supprimer
-        </button>
-      <% } else { %>
-        <button
-          type="button"
-          class="report-post-btn"
-          title="Signaler cette publication"
-          onclick="if (typeof ouvrirSignalement === 'function') { ouvrirSignalement('publication', <%= publication.idPubli %>); }"
-          style="background: transparent; border: none; color: var(--text-secondary); cursor: pointer; font-size: 15px; padding: 4px;"
-        >
-          🚩
-        </button>
-      <% } %>
-    </div>
+    <% if (libellesType[publication.typePublication]) { %>
+      <span class="publication-type publication-type--<%= publication.typePublication %>"><%= libellesType[publication.typePublication] %></span>
+    <% } %>
 
-  </div>
+    <% if (canDelete) { %>
+      <button
+        type="button"
+        class="delete-post card-icon-btn card-icon-btn--danger"
+        data-id="<%= publication.idPubli %>"
+        title="Supprimer la publication"
+        aria-label="Supprimer la publication"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6"></path>
+          <path d="M14 11v6"></path>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>
+      </button>
+    <% } else { %>
+      <button
+        type="button"
+        class="report-post-btn card-icon-btn"
+        title="Signaler cette publication"
+        aria-label="Signaler cette publication"
+        onclick="if (typeof ouvrirSignalement === 'function') { ouvrirSignalement('publication', <%= publication.idPubli %>); }"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+          <line x1="4" y1="22" x2="4" y2="15"></line>
+        </svg>
+      </button>
+    <% } %>
 
-  <% if (publication.datePubli) { %>
-    <%
-      const rawPublicationDate = String(publication.datePubli);
-      const normalizedPublicationDate = rawPublicationDate.includes('T')
-        ? rawPublicationDate
-        : `${rawPublicationDate.replace(' ', 'T')}Z`;
-      const parsedPublicationDate = new Date(normalizedPublicationDate);
-      const publicationDateIso = Number.isNaN(parsedPublicationDate.getTime())
-        ? ''
-        : parsedPublicationDate.toISOString();
-      const publicationDateLabel = publicationDateIso
-        ? parsedPublicationDate.toLocaleString('fr-FR', {
-            timeZone: 'Europe/Paris',
-            day: '2-digit', month: '2-digit', year: 'numeric',
-            hour: '2-digit', minute: '2-digit'
-          })
-        : rawPublicationDate;
-    %>
-    <time class="publication-date" datetime="<%= publicationDateIso %>">
-      Publié le <%= publicationDateLabel %>
-    </time>
-  <% } %>
+  </header>
 
   <!-- MÉDIA -->
   <a href="<%= mediaLinkHref %>" class="publication-main-link">
@@ -94,78 +97,6 @@
       <%- include('mediaBlock', { publication, imgClass, videoClass }) %>
     </div>
   </a>
-
-  <!-- LÉGENDE / HASHTAGS -->
-  <div class="publication-caption-display" data-caption-display <%= publication.contenuPub ? '' : 'hidden' %>>
-    <% if (publication.contenuPub) { %>
-      <p class="publication-content" data-caption-text>
-        <% if (typeof linkifyHashtags === 'function') { %>
-          <%- linkifyHashtags(publication.contenuPub) %>
-        <% } else { %>
-          <%= publication.contenuPub %>
-        <% } %>
-      </p>
-    <% } else { %>
-      <p class="publication-content" data-caption-text></p>
-    <% } %>
-  </div>
-
-  <% if (canDelete) { %>
-    <div class="publication-owner-tools">
-      <button type="button" class="publication-owner-tool" data-publication-action="edit-caption">
-        <%= publication.contenuPub ? '✏️ Modifier la légende' : '＋ Ajouter une légende' %>
-      </button>
-      <button type="button" class="publication-owner-tool danger" data-publication-action="delete-caption" <%= publication.contenuPub ? '' : 'hidden' %>>
-        Supprimer la légende
-      </button>
-      <button
-        type="button"
-        class="publication-owner-tool"
-        data-publication-action="toggle-comments"
-        data-enabled="<%= Number(publication.commentairesActifs ?? 1) === 1 ? '1' : '0' %>"
-      >
-        <%= Number(publication.commentairesActifs ?? 1) === 1 ? 'Désactiver les commentaires' : 'Activer les commentaires' %>
-      </button>
-      <span class="publication-action-feedback" data-publication-feedback role="status" aria-live="polite"></span>
-    </div>
-
-    <div class="publication-caption-editor" data-caption-editor hidden>
-      <label class="publication-caption-label" for="caption-<%= publication.idPubli %>">Légende de la publication</label>
-      <textarea id="caption-<%= publication.idPubli %>" data-caption-input maxlength="5000" rows="3"><%= publication.contenuPub || '' %></textarea>
-      <div class="publication-caption-editor-actions">
-        <button type="button" data-publication-action="save-caption">Enregistrer</button>
-        <button type="button" data-publication-action="cancel-caption">Annuler</button>
-      </div>
-    </div>
-  <% } %>
-
-  <!-- PUBLICATION PARTAGÉE -->
-  <% if (publication.idPubliPartagee) { %>
-    <div class="shared-publication">
-      <% if (publication.auteurOriginalPseudo) { %>
-
-        <% if (publication.typePublication === 'repost') { %>
-          Repost de
-        <% } else { %>
-          Basé sur la publication de
-        <% } %>
-        <strong>@<%= publication.auteurOriginalPseudo %></strong>
-
-        <% if (!publication.contenuPub && publication.originalContenuPub) { %>
-          <p class="publication-content original-content">
-            <% if (typeof linkifyHashtags === 'function') { %>
-              <%- linkifyHashtags(publication.originalContenuPub) %>
-            <% } else { %>
-              <%= publication.originalContenuPub %>
-            <% } %>
-          </p>
-        <% } %>
-
-      <% } else { %>
-        Cette publication d'origine n'est plus disponible.
-      <% } %>
-    </div>
-  <% } %>
 
   <!-- ACTIONS -->
   <div class="publication-actions">
@@ -283,6 +214,75 @@
         <path d="M14 11 C15.7 9.3 15.7 6.7 14 5 C12.3 3.3 9.7 3.3 8 5 L5 8 C3.3 9.7 3.3 12.3 5 14 C6.7 15.7 9.3 15.7 11 14"></path>
       </svg>
     </button>
+
+  </div>
+
+  <div class="publication-body">
+
+    <!-- PUBLICATION PARTAGÉE -->
+    <% if (publication.idPubliPartagee) { %>
+      <div class="shared-publication">
+        <% if (publication.auteurOriginalPseudo) { %>
+
+          <% if (publication.typePublication === 'repost') { %>
+            Repost de
+          <% } else { %>
+            Basé sur la publication de
+          <% } %>
+          <strong>@<%= publication.auteurOriginalPseudo %></strong>
+
+          <% if (!publication.contenuPub && publication.originalContenuPub) { %>
+            <p class="publication-content original-content">
+              <% if (typeof linkifyHashtags === 'function') { %>
+                <%- linkifyHashtags(publication.originalContenuPub) %>
+              <% } else { %>
+                <%= publication.originalContenuPub %>
+              <% } %>
+            </p>
+          <% } %>
+
+        <% } else { %>
+          Cette publication d'origine n'est plus disponible.
+        <% } %>
+      </div>
+    <% } %>
+
+    <!-- LÉGENDE / HASHTAGS -->
+    <div class="publication-caption-display" data-caption-display <%= publication.contenuPub ? '' : 'hidden' %>>
+      <p class="publication-content">
+        <a class="publication-content__author" href="/profile/<%= encodeURIComponent(publication.auteurPseudo) %>"><%= publication.auteurPseudo %></a>
+        <span data-caption-text><% if (publication.contenuPub) { %><% if (typeof linkifyHashtags === 'function') { %><%- linkifyHashtags(publication.contenuPub) %><% } else { %><%= publication.contenuPub %><% } %><% } %></span>
+      </p>
+    </div>
+
+    <% if (canDelete) { %>
+      <div class="publication-owner-tools">
+        <button type="button" class="publication-owner-tool" data-publication-action="edit-caption">
+          <%= publication.contenuPub ? '✏️ Modifier la légende' : '＋ Ajouter une légende' %>
+        </button>
+        <button type="button" class="publication-owner-tool danger" data-publication-action="delete-caption" <%= publication.contenuPub ? '' : 'hidden' %>>
+          Supprimer la légende
+        </button>
+        <button
+          type="button"
+          class="publication-owner-tool"
+          data-publication-action="toggle-comments"
+          data-enabled="<%= Number(publication.commentairesActifs ?? 1) === 1 ? '1' : '0' %>"
+        >
+          <%= Number(publication.commentairesActifs ?? 1) === 1 ? 'Désactiver les commentaires' : 'Activer les commentaires' %>
+        </button>
+        <span class="publication-action-feedback" data-publication-feedback role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="publication-caption-editor" data-caption-editor hidden>
+        <label class="publication-caption-label" for="caption-<%= publication.idPubli %>">Légende de la publication</label>
+        <textarea id="caption-<%= publication.idPubli %>" data-caption-input maxlength="5000" rows="3"><%= publication.contenuPub || '' %></textarea>
+        <div class="publication-caption-editor-actions">
+          <button type="button" data-publication-action="save-caption">Enregistrer</button>
+          <button type="button" data-publication-action="cancel-caption">Annuler</button>
+        </div>
+      </div>
+    <% } %>
 
   </div>
 

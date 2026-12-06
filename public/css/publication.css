@@ -17,7 +17,9 @@
   font-weight: 600; 
   border-bottom: 1px solid var(--border-color); 
 }
-.post-author { color: var(--text-primary); text-decoration: none; }
+.post-author { display: inline-flex; align-items: center; gap: 10px; color: var(--text-primary); text-decoration: none; }
+.post-header { gap: 10px; }
+.post-header .post-author { flex: 1; min-width: 0; }
 .post-photo {
   width: 100%;
   min-height: 260px;
