@@ -374,7 +374,7 @@
       document.getElementById('report-type-contenu').value = typeContenu;
       document.getElementById('report-id-contenu').value = idContenu;
       document.getElementById('report-description').value = '';
-      document.getElementById('report-modal-title').textContent = 'Signaler ce ' + typeContenu;
+      document.getElementById('report-modal-title').textContent = 'Signaler ' + ({ publication: 'cette publication', commentaire: 'ce commentaire', message: 'ce message', utilisateur: 'cet utilisateur', media: 'ce média' }[typeContenu] || 'ce contenu');
       document.getElementById('report-modal').classList.add('open');
     }
 
