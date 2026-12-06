@@ -17,123 +17,96 @@
         <p class="brand-tagline">SHARE YOUR WORLD</p>
       </div>
 
-      <div class="auth-tabs">
-        <button type="button" id="tab-login" class="tab active">Connexion</button>
-        <button type="button" id="tab-register" class="tab">Inscription</button>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tab-login" class="tab active" role="tab" aria-selected="true" aria-controls="form-login">Connexion</button>
+        <button type="button" id="tab-register" class="tab" role="tab" aria-selected="false" aria-controls="form-register">Inscription</button>
       </div>
 
-      <div id="alert-box" class="alert alert-error" style="display: none;"></div>
+      <div id="alert-box" class="alert alert-error" role="alert" hidden></div>
 
       <!-- FORMULAIRE CONNEXION -->
-      <form id="form-login">
+      <form id="form-login" novalidate>
         <div class="form-group">
           <label for="login-email">Email</label>
-          <input type="email" id="login-email" required placeholder="nom@exemple.com">
+          <input type="email" id="login-email" required autocomplete="email" placeholder="nom@exemple.com">
         </div>
         <div class="form-group">
           <label for="login-password">Mot de passe</label>
-          <input type="password" id="login-password" required placeholder="••••••••">
+          <div class="input-wrap">
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••">
+            <button type="button" class="toggle-password" data-target="login-password" aria-label="Afficher le mot de passe" title="Afficher le mot de passe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
         </div>
         <button type="submit" class="btn-primary">Se connecter</button>
+        <p class="auth-switch">Pas encore de compte ? <button type="button" data-open-tab="register">Créer un compte</button></p>
       </form>
 
       <!-- FORMULAIRE INSCRIPTION -->
-      <form id="form-register" style="display: none;">
+      <form id="form-register" novalidate hidden>
         <div class="form-group">
           <label for="reg-pseudo">Pseudo</label>
-          <input type="text" id="reg-pseudo" required placeholder="ex: alex">
+          <div class="input-wrap input-wrap--prefix">
+            <span class="input-prefix" aria-hidden="true">@</span>
+            <input type="text" id="reg-pseudo" required maxlength="30" autocomplete="username" placeholder="alex_92" aria-describedby="hint-pseudo">
+          </div>
+          <p class="field-hint" id="hint-pseudo">3 à 30 caractères : lettres minuscules, chiffres, - ou _</p>
         </div>
+
         <div class="form-group">
           <label for="reg-email">Email</label>
-          <input type="email" id="reg-email" required placeholder="nom@exemple.com">
+          <input type="email" id="reg-email" required autocomplete="email" placeholder="nom@exemple.com" aria-describedby="hint-email">
+          <p class="field-hint" id="hint-email" hidden></p>
         </div>
+
         <div class="form-group">
-          <label for="reg-birth">Date de naissance</label>
-          <input type="date" id="reg-birth">
+          <label for="reg-birth">Date de naissance <span class="label-optional">(facultatif)</span></label>
+          <input type="date" id="reg-birth" max="<%= new Date().toISOString().slice(0, 10) %>">
         </div>
+
         <div class="form-group">
           <label for="reg-password">Mot de passe</label>
-          <input type="password" id="reg-password" required minlength="6" placeholder="••••••••">
+          <div class="input-wrap">
+            <input type="password" id="reg-password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="••••••••" aria-describedby="pw-rules">
+            <button type="button" class="toggle-password" data-target="reg-password" aria-label="Afficher le mot de passe" title="Afficher le mot de passe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
+
+          <!-- Force du mot de passe -->
+          <div class="pw-meter" id="pw-meter" data-level="0" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <p class="pw-meter-label" id="pw-meter-label" aria-live="polite"></p>
+
+          <!-- Règles (identiques à celles du serveur) -->
+          <ul class="pw-rules" id="pw-rules">
+            <li data-rule="length">8 caractères min.</li>
+            <li data-rule="lower">Une minuscule</li>
+            <li data-rule="upper">Une majuscule</li>
+            <li data-rule="digit">Un chiffre</li>
+            <li data-rule="special">Un caractère spécial</li>
+          </ul>
         </div>
-        <button type="submit" class="btn-primary">Créer un compte</button>
+
+        <div class="form-group">
+          <label for="reg-password-confirm">Confirmer le mot de passe</label>
+          <div class="input-wrap">
+            <input type="password" id="reg-password-confirm" required autocomplete="new-password" placeholder="••••••••" aria-describedby="hint-confirm">
+            <button type="button" class="toggle-password" data-target="reg-password-confirm" aria-label="Afficher le mot de passe" title="Afficher le mot de passe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
+          <p class="field-hint" id="hint-confirm" aria-live="polite" hidden></p>
+        </div>
+
+        <button type="submit" class="btn-primary" id="btn-register" disabled>Créer mon compte</button>
+        <p class="auth-switch">Déjà inscrit ? <button type="button" data-open-tab="login">Se connecter</button></p>
       </form>
     </div>
   </div>
 
-  <script>
-    const tabLogin = document.getElementById('tab-login');
-    const tabRegister = document.getElementById('tab-register');
-    const formLogin = document.getElementById('form-login');
-    const formRegister = document.getElementById('form-register');
-    const alertBox = document.getElementById('alert-box');
-
-    function showError(msg) {
-      alertBox.textContent = msg;
-      alertBox.style.display = 'block';
-    }
-
-    tabLogin.addEventListener('click', () => {
-      tabLogin.classList.add('active');
-      tabRegister.classList.remove('active');
-      formLogin.style.display = 'block';
-      formRegister.style.display = 'none';
-      alertBox.style.display = 'none';
-    });
-
-    tabRegister.addEventListener('click', () => {
-      tabRegister.classList.add('active');
-      tabLogin.classList.remove('active');
-      formRegister.style.display = 'block';
-      formLogin.style.display = 'none';
-      alertBox.style.display = 'none';
-    });
-
-    formLogin.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      alertBox.style.display = 'none';
-
-      const email = document.getElementById('login-email').value.trim();
-      const motDePasse = document.getElementById('login-password').value;
-
-      try {
-        const res = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, motDePasse })
-        });
-        const data = await res.json();
-
-        if (!res.ok) return showError(data.error || 'Identifiants invalides');
-        window.location.href = '/home';
-      } catch (err) {
-        showError('Erreur réseau ou serveur inaccessible.');
-      }
-    });
-
-    formRegister.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      alertBox.style.display = 'none';
-
-      const pseudo = document.getElementById('reg-pseudo').value.trim();
-      const email = document.getElementById('reg-email').value.trim();
-      const dateNaissance = document.getElementById('reg-birth').value;
-      const motDePasse = document.getElementById('reg-password').value;
-
-      try {
-        const res = await fetch('/api/auth/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pseudo, email, motDePasse, dateNaissance })
-        });
-        const data = await res.json();
-
-        if (!res.ok) return showError(data.error || 'Erreur lors de la création');
-        tabLogin.click();
-        document.getElementById('login-email').value = email;
-      } catch (err) {
-        showError('Erreur réseau ou serveur inaccessible.');
-      }
-    });
-  </script>
+  <script src="/js/auth.js"></script>
 </body>
 </html>
