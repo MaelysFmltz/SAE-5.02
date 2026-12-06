@@ -1,13 +1,66 @@
+/* ==========================================
+   CHARTE GRAPHIQUE PIXORA
+   Toutes les couleurs, rayons et dimensions de l'application sont
+   définis ici. Les autres feuilles de style n'utilisent que ces
+   variables : changer une valeur ici la change partout.
+========================================== */
 :root {
-  --bg-primary: #0a0a0f;
-  --bg-surface: #14141d;
-  --bg-input: #1e1e2c;
-  --border-color: #272738;
-  --border-focus: #c24095;
-  --text-primary: #ffffff;
-  --text-secondary: #9090a8;
+  /* Fonds (du plus sombre au plus clair) */
+  --bg-primary: #0a0a0f;      /* fond de page */
+  --bg-input: #0e0e15;        /* champs de saisie (plus sombres que les cartes) */
+  --bg-surface: #14141d;      /* cartes, en-têtes, barre de navigation */
+  --bg-elevated: #1b1b27;     /* boutons secondaires, éléments surélevés */
+  --bg-hover: #222231;        /* survol */
+
+  /* Bordures */
+  --border-color: #262636;
+  --border-strong: #353549;
+  --border-focus: #9046eb;
+
+  /* Texte */
+  --text-primary: #f2f2f7;
+  --text-secondary: #9a9ab0;
+  --text-muted: #6b6b82;
+
+  /* Couleur d'accent Pixora */
+  --accent: #9046eb;
+  --accent-hover: #a160f0;
+  --accent-soft: rgba(144, 70, 235, 0.15);
+  --accent-pink: #d83d97;
   --gradient-pixora: linear-gradient(135deg, #f35b6b 0%, #d83d97 50%, #7d33d9 100%);
-  --primary: #6366f1;
+
+  /* Couleurs d'état */
+  --danger: #f0506e;
+  --danger-soft: rgba(240, 80, 110, 0.12);
+  --danger-border: rgba(240, 80, 110, 0.35);
+  --success: #3fb950;
+  --success-soft: rgba(63, 185, 80, 0.12);
+  --success-border: rgba(63, 185, 80, 0.35);
+  --warning: #e3b341;
+  --warning-soft: rgba(227, 179, 65, 0.12);
+  --warning-border: rgba(227, 179, 65, 0.35);
+  --info: #58a6ff;
+  --info-soft: rgba(88, 166, 255, 0.12);
+  --info-border: rgba(88, 166, 255, 0.35);
+  --like: #ed4956;
+
+  /* Formes */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --overlay: rgba(0, 0, 0, 0.7);
+
+  /* Mise en page */
+  --header-height: 60px;
+  --nav-height: 60px;
+  --rail-width: 76px;
+  --page-width: 640px;        /* pages de contenu (fil, profil, messages...) */
+  --page-width-wide: 960px;   /* pages à colonnes (paramètres, administration) */
+
+  /* Ancien nom conservé pour compatibilité */
+  --primary: var(--accent);
 }
 
 * {
@@ -306,4 +359,345 @@ body {
 
 .nav-msg-badge[hidden] {
   display: none;
+}
+/* ==========================================
+   EN-TÊTE COMMUN À TOUTES LES PAGES
+   <header class="app-header">
+     <div class="app-header__inner">
+       <a class="header-btn" href="...">‹</a>      (retour, optionnel)
+       <h1 class="app-header__title">Titre</h1>
+       <div class="app-header__actions">...</div>  (optionnel)
+     </div>
+   </header>
+========================================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  height: var(--header-height);
+  background: rgba(20, 20, 29, 0.88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.app-header__inner {
+  height: 100%;
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-header--wide .app-header__inner {
+  max-width: var(--page-width-wide);
+}
+
+.app-header__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-header__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Logo + nom (en-tête du fil d'actualité) */
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.app-brand img {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.app-brand span {
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 3px;
+  background: var(--gradient-pixora);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Bouton rond à icône de l'en-tête (retour, réglages, actions) */
+.header-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-primary);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.header-btn:hover {
+  background: var(--bg-hover);
+}
+
+.header-btn--danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.header-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Petite pastille de lien (Administration, Modération...) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.chip:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+}
+
+.chip svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Pastille de rôle (Admin / Modo / Superadmin) */
+.role-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.role-badge--admin {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+
+.role-badge--modo {
+  background: var(--info-soft);
+  color: var(--info);
+  border: 1px solid var(--info-border);
+}
+
+/* ==========================================
+   BOUTONS
+   .btn + une variante : --primary, --secondary, --danger, --ghost
+   Tailles : --sm ; pleine largeur : --block
+========================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: var(--gradient-pixora);
+  color: #ffffff;
+}
+
+.btn--primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn--secondary {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.btn--danger {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: rgba(240, 80, 110, 0.22);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.btn--sm {
+  padding: 6px 10px;
+  font-size: 0.8rem;
+}
+
+.btn--block {
+  display: flex;
+  width: 100%;
+}
+
+/* ==========================================
+   CONTENEUR DE PAGE
+========================================== */
+.page {
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 20px 16px 24px;
+}
+
+.page--wide {
+  max-width: var(--page-width-wide);
+}
+
+/* ==========================================
+   BARRE DE NAVIGATION : onglet actif + éléments réservés au bureau
+========================================== */
+.nav-item.active {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.nav-create.active {
+  background: var(--gradient-pixora);
+  box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent);
+}
+
+.nav-desktop-only {
+  display: none !important;
+}
+
+/* Sur grand écran, la barre du bas devient une barre latérale à gauche */
+@media (min-width: 1024px) {
+  .bottom-nav {
+    top: 0;
+    bottom: 0;
+    width: var(--rail-width);
+    height: 100vh;
+    border-top: none;
+    border-right: 1px solid var(--border-color);
+    align-items: flex-start;
+  }
+
+  .nav-container {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+    height: auto;
+    padding: 18px 0;
+  }
+
+  .nav-desktop-only {
+    display: flex !important;
+  }
+
+  .nav-logo-link {
+    margin-bottom: 18px;
+  }
+
+  .nav-logo-link img {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    object-fit: cover;
+  }
+
+  .nav-item {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius);
+  }
+
+  .nav-item:hover {
+    background: var(--bg-hover);
+  }
+
+  .nav-create {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* La page laisse la place à la barre latérale ; plus besoin de
+     réserver de la place en bas pour la barre de navigation. */
+  body:has(.bottom-nav) {
+    padding-left: var(--rail-width);
+  }
+
+  .app-container {
+    padding-bottom: 0;
+  }
 }
