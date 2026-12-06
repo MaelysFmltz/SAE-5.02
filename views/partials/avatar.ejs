@@ -1,0 +1,23 @@
+<%
+  /*
+   * Avatar rond réutilisable.
+   *   include('partials/avatar', { src, pseudo, size, ring })
+   * - src    : URL de la photo (/uploads/...) ou nom de fichier, ou vide
+   * - pseudo : sert à l'initiale quand il n'y a pas de photo
+   * - size   : 'xs' (28px) | 'sm' (36px) | 'md' (48px) | 'lg' (64px) | 'xl' (96px)
+   * - ring   : true pour l'anneau dégradé Pixora (style « story »)
+   */
+  const avatarSrc = (typeof src !== 'undefined' && src)
+    ? (String(src).startsWith('/') ? src : '/uploads/' + src)
+    : null;
+  const avatarPseudo = (typeof pseudo !== 'undefined' && pseudo) ? String(pseudo) : '?';
+  const avatarSize = (typeof size !== 'undefined' && size) ? size : 'sm';
+  const avatarRing = typeof ring !== 'undefined' && ring;
+%>
+<span class="avatar avatar--<%= avatarSize %><%= avatarRing ? ' avatar--ring' : '' %>">
+  <% if (avatarSrc) { %>
+    <img src="<%= avatarSrc %>" alt="" loading="lazy">
+  <% } else { %>
+    <span class="avatar__initial" aria-hidden="true"><%= avatarPseudo.charAt(0).toUpperCase() %></span>
+  <% } %>
+</span>

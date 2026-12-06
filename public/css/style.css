@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 /* ==========================================
    CHARTE GRAPHIQUE PIXORA
    Toutes les couleurs, rayons et dimensions de l'application sont
@@ -60,7 +62,6 @@
   /* Mise en page */
   --header-height: 60px;
   --nav-height: 60px;
-  --rail-width: 76px;
   --page-width: 640px;        /* pages de contenu (fil, profil, messages...) */
   --page-width-wide: 960px;   /* pages à colonnes (paramètres, administration) */
 
@@ -75,10 +76,29 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  background-color: var(--bg-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background:
+    radial-gradient(900px 420px at 50% -160px, rgba(144, 70, 235, 0.16), transparent 70%),
+    var(--bg-primary);
+  background-attachment: fixed;
   color: var(--text-primary);
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.45;
+}
+
+::selection {
+  background: rgba(144, 70, 235, 0.45);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a, button {
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Boutons et alertes génériques */
@@ -117,79 +137,137 @@ body {
   color: var(--danger);
 }
 
-/* Conteneur principal : pleine largeur */
+/* Conteneur principal : pleine largeur, place réservée en bas pour la barre */
 .app-container {
   width: 100%;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   position: relative;
-  padding-bottom: 70px;
+  padding-bottom: calc(var(--nav-height) + 24px);
 }
 
-/* Pages sans barre de navigation basse (ex : conversation de messagerie) :
-   la page doit tenir exactement dans l'écran, sans réserver de place pour
-   une bottom-nav absente ni forcer de scroll pour voir le bas du contenu. */
-.app-container.no-bottom-nav {
+/* Conversation : la page tient dans l'écran, la barre de navigation reste visible */
+.app-container--chat {
   height: 100vh;
+  height: 100dvh;
   min-height: 0;
-  padding-bottom: 0;
+  padding-bottom: var(--nav-height);
   overflow: hidden;
 }
 
-/* Barre de navigation basse : traverse tout l'écran */
+/* ==========================================
+   BARRE DE NAVIGATION (en bas sur toutes les pages)
+========================================== */
 .bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
   width: 100%;
-  background-color: var(--bg-surface);
-  border-top: 1px solid var(--border-color);
-  height: 60px;
+  height: var(--nav-height);
   display: flex;
   justify-content: center;
   z-index: 1000;
+  background: rgba(20, 20, 29, 0.82);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-top: 1px solid var(--border-color);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Les 5 boutons : centrés et resserrés */
 .nav-container {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   height: 100%;
   display: flex;
   justify-content: space-around;
   align-items: center;
-  padding: 0 10px;
+  padding: 0 12px;
 }
 
 .nav-item {
+  position: relative;
   color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  transition: color 0.2s, background-color 0.2s;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius);
+  transition: color 0.2s, background-color 0.2s, transform 0.15s;
 }
 
-.nav-item:hover, .nav-item.active {
+.nav-item:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.nav-item:active {
+  transform: scale(0.92);
+}
+
+/* Onglet actif : icône pleine luminosité + point dégradé dessous */
+.nav-item.active {
   color: var(--text-primary);
 }
 
-.nav-item.disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+.nav-item.active svg {
+  stroke-width: 2.4;
+}
+
+.nav-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--gradient-pixora);
 }
 
 .nav-create {
   background: var(--gradient-pixora);
-  color: var(--text-primary) !important;
-  border-radius: 12px;
-  width: 40px;
-  height: 40px;
+  color: #ffffff !important;
+  border-radius: 14px;
+  width: 48px;
+  height: 38px;
+  box-shadow: 0 6px 18px rgba(216, 61, 151, 0.35);
 }
+
+.nav-create:hover {
+  background: var(--gradient-pixora);
+  filter: brightness(1.08);
+}
+
+.nav-create.active::after {
+  bottom: -9px;
+}
+
+/* Grand écran : la barre devient une pilule flottante centrée, toujours en bas */
+@media (min-width: 768px) {
+  .bottom-nav {
+    bottom: 16px;
+    left: 50%;
+    width: 440px;
+    margin-left: -220px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    padding-bottom: 0;
+  }
+
+  .app-container {
+    padding-bottom: calc(var(--nav-height) + 48px);
+  }
+
+  .app-container--chat {
+    padding-bottom: calc(var(--nav-height) + 28px);
+  }
+}
+
 /* ==========================================
    CLAVIER D'ÉMOJIS (commentaires, messagerie)
 ========================================== */
@@ -630,84 +708,6 @@ body {
 }
 
 /* ==========================================
-   BARRE DE NAVIGATION : onglet actif + éléments réservés au bureau
-========================================== */
-.nav-item.active {
-  color: var(--text-primary);
-  background: var(--bg-hover);
-}
-
-.nav-create.active {
-  background: var(--gradient-pixora);
-  box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent);
-}
-
-.nav-desktop-only {
-  display: none !important;
-}
-
-/* Sur grand écran, la barre du bas devient une barre latérale à gauche */
-@media (min-width: 1024px) {
-  .bottom-nav {
-    top: 0;
-    bottom: 0;
-    width: var(--rail-width);
-    height: 100vh;
-    border-top: none;
-    border-right: 1px solid var(--border-color);
-    align-items: flex-start;
-  }
-
-  .nav-container {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 10px;
-    height: auto;
-    padding: 18px 0;
-  }
-
-  .nav-desktop-only {
-    display: flex !important;
-  }
-
-  .nav-logo-link {
-    margin-bottom: 18px;
-  }
-
-  .nav-logo-link img {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    object-fit: cover;
-  }
-
-  .nav-item {
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radius);
-  }
-
-  .nav-item:hover {
-    background: var(--bg-hover);
-  }
-
-  .nav-create {
-    width: 44px;
-    height: 44px;
-  }
-
-  /* La page laisse la place à la barre latérale ; plus besoin de
-     réserver de la place en bas pour la barre de navigation. */
-  body:has(.bottom-nav) {
-    padding-left: var(--rail-width);
-  }
-
-  .app-container {
-    padding-bottom: 0;
-  }
-}
-
-/* ==========================================
    FENÊTRE DE SIGNALEMENT (fil, profil, messagerie)
 ========================================== */
 .report-modal-overlay {
@@ -896,4 +896,246 @@ body {
   font-size: 13px;
   min-height: 16px;
   color: var(--danger);
+}
+
+/* ==========================================
+   AVATAR (partials/avatar.ejs)
+========================================== */
+.avatar {
+  --avatar-size: 36px;
+  position: relative;
+  flex-shrink: 0;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #3a2a5c, #241a3a);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.avatar__initial {
+  font-weight: 700;
+  font-size: calc(var(--avatar-size) * 0.42);
+  line-height: 1;
+}
+
+.avatar--xs { --avatar-size: 28px; }
+.avatar--sm { --avatar-size: 36px; }
+.avatar--md { --avatar-size: 48px; }
+.avatar--lg { --avatar-size: 64px; }
+.avatar--xl { --avatar-size: 92px; }
+
+/* Anneau dégradé façon « story » */
+.avatar--ring {
+  padding: 2.5px;
+  background: var(--gradient-pixora);
+  overflow: visible;
+}
+
+.avatar--ring img,
+.avatar--ring .avatar__initial {
+  border: 2.5px solid var(--bg-primary);
+  border-radius: 50%;
+}
+
+.avatar--ring .avatar__initial {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #3a2a5c, #241a3a);
+}
+
+.avatar--group {
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+}
+
+.avatar--group svg {
+  width: 55%;
+  height: 55%;
+}
+
+/* ==========================================
+   RANGÉE « STORIES » (membres à découvrir)
+========================================== */
+.stories {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 4px 2px 14px;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.stories::-webkit-scrollbar {
+  display: none;
+}
+
+.story {
+  flex-shrink: 0;
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--text-secondary);
+  scroll-snap-align: start;
+  transition: transform 0.15s;
+}
+
+.story:hover {
+  transform: translateY(-2px);
+  color: var(--text-primary);
+}
+
+.story__name {
+  max-width: 100%;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================
+   ONGLETS SEGMENTÉS (Pour vous / Abonnements)
+========================================== */
+.segmented {
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+}
+
+.segmented__item {
+  flex: 1;
+  text-align: center;
+  padding: 9px 12px;
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.segmented__item:hover {
+  color: var(--text-primary);
+}
+
+.segmented__item.active {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+/* ==========================================
+   ÉTAT VIDE (aucune publication, aucun message...)
+========================================== */
+.empty-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 40px 24px;
+  color: var(--text-secondary);
+}
+
+.empty-state__icon {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  border: 2px solid var(--border-strong);
+}
+
+.empty-state__icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.empty-state h3 {
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.empty-state p {
+  font-size: 0.88rem;
+  max-width: 300px;
+}
+
+.empty-state .btn {
+  margin-top: 10px;
+}
+
+/* ==========================================
+   PETIT BOUTON ICÔNE DANS UNE CARTE (signaler, supprimer)
+========================================== */
+.card-icon-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.card-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.card-icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.card-icon-btn--danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Animation d'apparition douce du contenu des pages */
+@media (prefers-reduced-motion: no-preference) {
+  .feed-container > *,
+  .profile-container > *,
+  .conversations-list > *,
+  .notif-list > * {
+    animation: apparition 0.35s ease both;
+  }
+
+  @keyframes apparition {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
 }

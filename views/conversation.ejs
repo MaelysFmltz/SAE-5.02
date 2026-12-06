@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/css/messages.css">
 </head>
 <body>
-  <div class="app-container no-bottom-nav">
+  <div class="app-container app-container--chat">
 
     <header class="app-header">
       <div class="app-header__inner">
@@ -17,7 +17,14 @@
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </a>
-        <h1 class="app-header__title"><%= titreConversation %></h1>
+        <% if (estGroupe) { %>
+          <h1 class="app-header__title"><%= titreConversation %></h1>
+        <% } else { %>
+          <a class="app-header__title chat-header-user" href="/profile/<%= encodeURIComponent(titreConversation) %>">
+            <%- include('partials/avatar', { src: typeof avatarConversation !== 'undefined' ? avatarConversation : null, pseudo: titreConversation, size: 'xs' }) %>
+            <span><%= titreConversation %></span>
+          </a>
+        <% } %>
         <div class="app-header__actions">
           <% if (estGroupe) { %>
             <button type="button" id="btn-group-members" class="header-btn" title="Membres du groupe" aria-label="Membres du groupe">
@@ -204,5 +211,6 @@
   </script>
 
   <script src="/js/messages.js" data-conversation-id="<%= idConversation %>" data-is-group="<%= estGroupe ? 'true' : 'false' %>" data-user-id="<%= idUserCourant %>" data-titre-groupe="<%= estGroupe ? titreConversation : '' %>" data-est-createur="<%= estCreateurCourant ? 'true' : 'false' %>"></script>
+  <%- include('navbar', { active: 'messages' }) %>
 </body>
 </html>
