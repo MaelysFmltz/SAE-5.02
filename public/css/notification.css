@@ -97,14 +97,20 @@
   flex-direction: column;
 }
 
+.notif-list {
+  padding: 8px 8px 0;
+  gap: 2px;
+}
+
 .notif-item {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 20px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
   text-decoration: none;
   color: var(--text-primary);
-  border-bottom: 1px solid var(--border-color);
+  border-radius: var(--radius);
   transition: background-color 0.2s;
 }
 
@@ -113,10 +119,50 @@
 }
 
 .notif-item.unread {
-  background-color: var(--bg-surface);
-  border-left: 3px solid var(--border-focus);
+  background-color: var(--accent-soft);
   font-weight: 600;
 }
+
+.notif-item.unread::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gradient-pixora);
+}
+
+.notif-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding-right: 18px;
+}
+
+/* Pastille d'icône selon le type de notification */
+.notif-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+.notif-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.notif-icon--like { background: rgba(237, 73, 86, 0.15); color: var(--like); }
+.notif-icon--comment { background: var(--info-soft); color: var(--info); }
+.notif-icon--follow { background: var(--accent-soft); color: var(--accent-light); }
+.notif-icon--message { background: var(--success-soft); color: var(--success); }
 
 .notif-text {
   font-size: 0.92rem;
@@ -129,9 +175,3 @@
   font-weight: 400;
 }
 
-.notif-empty {
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  margin-top: 40px;
-}
