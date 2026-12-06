@@ -1,7 +1,7 @@
 .publication-date {
   display: block;
   margin: 7px 2px 0;
-  color: #92909d;
+  color: var(--text-secondary);
   font-size: 0.78rem;
   line-height: 1.4;
 }
@@ -17,16 +17,16 @@
 .publication-owner-tool {
   border: 0;
   padding: 3px 0;
-  color: #b9a5ff;
+  color: var(--accent-light);
   background: transparent;
   font: inherit;
   font-size: 0.78rem;
   cursor: pointer;
 }
 
-.publication-owner-tool:hover { color: #e0d7ff; text-decoration: underline; }
-.publication-owner-tool.danger { color: #f28b9a; }
-.publication-action-feedback { color: #a8a5b2; font-size: 0.76rem; }
+.publication-owner-tool:hover { color: var(--accent-light); text-decoration: underline; }
+.publication-owner-tool.danger { color: var(--danger); }
+.publication-action-feedback { color: var(--text-secondary); font-size: 0.76rem; }
 .publication-caption-editor {
   margin: 8px 0 12px;
   padding: 10px;
@@ -35,7 +35,7 @@
   background: rgba(17, 15, 26, 0.88);
 }
 .publication-caption-editor[hidden] { display: none !important; }
-.publication-caption-label { display: block; margin-bottom: 6px; color: #d8d1ed; font-size: 0.8rem; }
+.publication-caption-label { display: block; margin-bottom: 6px; color: var(--text-primary); font-size: 0.8rem; }
 .publication-caption-editor textarea {
   display: block;
   width: 100%;
@@ -43,29 +43,29 @@
   resize: vertical;
   box-sizing: border-box;
   padding: 9px 10px;
-  border: 1px solid #403852;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  color: #f4f1fa;
-  background: #0d0b12;
+  color: var(--text-primary);
+  background: var(--bg-input);
   font: inherit;
 }
 .publication-caption-editor-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 .publication-caption-editor-actions button {
   padding: 7px 11px;
-  border: 1px solid #51466e;
+  border: 1px solid var(--border-strong);
   border-radius: 7px;
-  color: #f3efff;
-  background: #282039;
+  color: var(--accent-light);
+  background: var(--accent-soft);
   cursor: pointer;
 }
-.publication-caption-editor-actions button:first-child { background: #6941c6; border-color: #805de0; }
+.publication-caption-editor-actions button:first-child { background: var(--accent); border-color: var(--accent); }
 .publication-action.comments-disabled { opacity: 0.48; cursor: not-allowed; }
 .publication-action.comments-disabled .reaction-count { font-size: 0.68rem; }
 .publication-comments-setting { margin-top: 18px; }
 .comments-setting-label { display: block; margin-bottom: 8px; }
-.comments-setting-toggle { display: flex; align-items: center; gap: 9px; color: #e7e3ef; cursor: pointer; }
-.comments-setting-toggle input { accent-color: #8b5cf6; width: 17px; height: 17px; }
-.publication-comments-setting small { display: block; margin: 6px 0 0 26px; color: #96919f; }
+.comments-setting-toggle { display: flex; align-items: center; gap: 9px; color: var(--text-primary); cursor: pointer; }
+.comments-setting-toggle input { accent-color: var(--accent); width: 17px; height: 17px; }
+.publication-comments-setting small { display: block; margin: 6px 0 0 26px; color: var(--text-secondary); }
 
 @media (max-width: 520px) {
   .publication-owner-tools { gap: 6px 10px; }

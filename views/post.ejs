@@ -7,338 +7,7 @@
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/feed.css">
   <link rel="stylesheet" href="/css/publication-actions.css">
-  <style>
-    body {
-      background-color: #000;
-      color: #f5f5f5;
-    }
-
-    .post-container { max-width: 520px; margin: 20px auto 80px auto; padding: 0 12px; }
-    .post-card { 
-      background: #121212; 
-      border: 1px solid #262626; 
-      border-radius: 12px; 
-      overflow: hidden; 
-    }
-    .post-header { 
-      display: flex; 
-      align-items: center; 
-      justify-content: space-between; 
-      padding: 12px 16px; 
-      font-weight: 600; 
-      border-bottom: 1px solid #262626; 
-    }
-    .post-author { color: #f5f5f5; text-decoration: none; }
-    .post-photo {
-      width: 100%;
-      min-height: 260px;
-      background: #1c1c1c;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      color: #737373;
-      overflow: hidden;
-    }
-    .post-photo .duo-media-row,
-    .post-photo .collage-media-stack {
-      width: 100%;
-    }
-
-    .post-caption-box {
-      padding: 12px 16px 4px 16px;
-      font-size: 14px;
-      line-height: 1.5;
-      color: #e7e7eb;
-      word-break: break-word;
-    }
-    .post-caption-box strong {
-      color: #f5f5f5;
-      margin-right: 6px;
-    }
-    
-    .hashtag-link {
-      color: #a78bfa;
-      text-decoration: none;
-      font-weight: 600;
-      transition: color 0.15s ease;
-    }
-    .hashtag-link:hover {
-      color: #c4b5fd;
-      text-decoration: underline;
-    }
-
-    .interaction-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; }
-    
-    .icon-btn {
-      background: none;
-      border: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      cursor: pointer;
-      color: #a8a8a8;
-      font-size: 13px;
-      font-weight: 600;
-      transition: background 0.15s, color 0.15s, transform 0.1s;
-    }
-    .icon-btn:hover { background: #1f1f1f; color: #f5f5f5; }
-    .icon-btn:active { transform: scale(0.92); }
-    .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-    .icon-btn.active-like { color: #ed4956; }
-    .icon-btn.active-like svg {
-      fill: #ed4956;
-      stroke: #ed4956;
-      animation: pop 0.25s ease-out;
-    }
-
-    .icon-btn.active-dislike { color: #3b82f6; }
-    .icon-btn.active-dislike svg {
-      fill: #3b82f6;
-      stroke: #3b82f6;
-      animation: pop 0.25s ease-out;
-    }
-
-    .comments-section {
-      display: none;
-      padding: 12px 16px;
-      border-top: 1px solid #262626;
-      background: #121212;
-      animation: fadeIn 0.2s ease-out;
-    }
-    .comments-section.open { display: block; }
-
-    .comment-list {
-      max-height: 250px;
-      overflow-y: auto;
-      overflow-x: hidden;
-      margin-bottom: 14px;
-      padding-right: 4px;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
-      scrollbar-width: thin;
-      scrollbar-color: #363636 transparent;
-    }
-    .comment-list::-webkit-scrollbar { width: 4px; }
-    .comment-list::-webkit-scrollbar-thumb { background: #363636; border-radius: 4px; }
-
-    .comment-item { font-size: 13px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
-    .comment-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .comment-avatar {
-      width: 32px;
-      height: 32px;
-      min-width: 32px;
-      border-radius: 50%;
-      background: #30323a;
-      color: #fff;
-      font-weight: 700;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .comment-content { flex-grow: 1; word-break: break-word; color: #f5f5f5; line-height: 1.4; }
-    .comment-text { display: inline; color: #dbdbdb; }
-    
-    .comment-meta { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
-    .btn-comment-action {
-      background: none;
-      border: none;
-      padding: 2px 4px;
-      font-size: 12px;
-      cursor: pointer;
-      color: #737373;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      border-radius: 4px;
-      transition: color 0.15s;
-    }
-    .btn-comment-action:hover { color: #f5f5f5; }
-    .btn-comment-action svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
-    
-    .btn-comment-action.active-like { color: #ed4956; }
-    .btn-comment-action.active-like svg { fill: #ed4956; stroke: #ed4956; }
-    .btn-comment-action.active-dislike { color: #3b82f6; }
-    .btn-comment-action.active-dislike svg { fill: #3b82f6; stroke: #3b82f6; }
-
-    .btn-reply-trigger {
-      background: none;
-      border: none;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #737373;
-      padding: 2px 4px;
-    }
-    .btn-reply-trigger:hover { color: #f5f5f5; }
-
-    .replies-container {
-      margin-left: 24px;
-      padding-left: 10px;
-      border-left: 1.5px solid #2f2f2f;
-      margin-top: 6px;
-      display: none;
-    }
-    .toggle-replies-btn {
-      background: none;
-      border: none;
-      color: #737373;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 4px 0 4px 24px;
-      position: relative;
-      text-align: left;
-    }
-    .toggle-replies-btn::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 50%;
-      width: 16px;
-      height: 1px;
-      background: #4a4a4a;
-    }
-    .toggle-replies-btn:hover { color: #f5f5f5; }
-    
-    .actions { display: flex; gap: 2px; }
-    .btn-action-icon {
-      background: none;
-      border: none;
-      color: #737373;
-      cursor: pointer;
-      padding: 4px;
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s, color 0.15s;
-    }
-    .btn-action-icon svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
-    .btn-action-icon:hover { background: #1f1f1f; color: #f5f5f5; }
-    .btn-action-icon.delete:hover { color: #ed4956; background: rgba(237, 73, 86, 0.12); }
-    .btn-action-icon.report:hover { color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
-    
-    .edit-form { display: none; margin-top: 8px; }
-    .edit-form textarea { 
-      width: 100%; 
-      background: #1c1c1c; 
-      color: #f5f5f5; 
-      border: 1px solid #363636; 
-      border-radius: 6px; 
-      padding: 6px; 
-      font-family: inherit; 
-      box-sizing: border-box; 
-    }
-    .edit-buttons { margin-top: 5px; display: flex; gap: 8px; }
-
-    .replying-badge {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      background: #1f1f1f;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      color: #a8a8a8;
-      margin-bottom: 8px;
-    }
-    .replying-badge button { background: none; border: none; cursor: pointer; color: #737373; font-size: 14px; }
-    .replying-badge button:hover { color: #f5f5f5; }
-    
-    .form-comment { display: flex; flex-direction: column; border-top: 1px solid #262626; padding-top: 12px; }
-    .input-row { display: flex; align-items: center; gap: 10px; }
-    .input-row input { 
-      flex-grow: 1; 
-      background: #1f1f1f; 
-      color: #f5f5f5; 
-      border: 1px solid #363636; 
-      border-radius: 20px; 
-      padding: 8px 14px; 
-      font-size: 13px; 
-      outline: none; 
-    }
-    .input-row input::placeholder { color: #737373; }
-    .input-row input:focus { border-color: #555; }
-    .input-row button { background: none; border: none; color: #0095f6; font-weight: 600; cursor: pointer; padding: 6px 12px; }
-    .input-row button:hover { color: #1877f2; }
-    .char-counter { font-size: 11px; color: #737373; text-align: right; margin-top: 4px; padding-right: 8px; }
-
-    .delete-post {
-      background: #dc2626;
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s;
-    }
-    .delete-post:hover {
-      opacity: 0.85;
-    }
-
-    /* Modales */
-    .pixora-modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(4px);
-      justify-content: center;
-      align-items: center;
-      z-index: 1000;
-    }
-    .pixora-modal-card {
-      background: #18181b;
-      border: 1px solid #27272a;
-      width: 90%;
-      max-width: 380px;
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
-      text-align: left;
-    }
-    .pixora-modal-title { font-size: 16px; font-weight: 700; color: #f5f5f5; margin: 0 0 8px 0; }
-    .pixora-modal-text { font-size: 13px; color: #a8a8a8; margin: 0 0 18px 0; }
-    .pixora-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
-    .btn-modal-delete { background: #ed4956; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
-    .btn-modal-delete:hover { background: #c62828; }
-    .btn-modal-cancel { background: #27272a; color: #f5f5f5; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
-    .btn-modal-primary { background: #0095f6; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
-
-    .report-field { margin-bottom: 12px; }
-    .report-field label { display: block; font-size: 12px; color: #a1a1aa; margin-bottom: 5px; font-weight: 600; }
-    .report-field select, .report-field textarea {
-      width: 100%;
-      background: #09090b;
-      border: 1px solid #27272a;
-      color: #f4f4f5;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
-      box-sizing: border-box;
-      outline: none;
-    }
-    .report-field select:focus, .report-field textarea:focus { border-color: #3b82f6; }
-
-    @keyframes pop {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.28); }
-      100% { transform: scale(1); }
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+  <link rel="stylesheet" href="/css/publication.css">
 </head>
 <body>
   <div class="app-container">
@@ -551,7 +220,7 @@
                     <% } %>
                   </a>
                   <div class="comment-content">
-                    <a href="/profile/<%= c.pseudo %>" style="text-decoration: none; color: #f5f5f5;"><strong><%= c.pseudo %></strong></a> : 
+                    <a href="/profile/<%= c.pseudo %>" style="text-decoration: none; color: var(--text-primary);"><strong><%= c.pseudo %></strong></a> : 
                     <span id="text-<%= c.idComm %>" class="comment-text">
                       <% if (typeof linkifyHashtags === 'function') { %>
                         <%- linkifyHashtags(c.contenuCom) %>
@@ -579,8 +248,8 @@
                     <div id="edit-box-<%= c.idComm %>" class="edit-form">
                       <textarea id="input-edit-<%= c.idComm %>" maxlength="500" rows="2"><%= c.contenuCom %></textarea>
                       <div class="edit-buttons">
-                        <button type="button" style="background:#0095f6; color:#fff; border:none; border-radius:4px; padding:4px 8px; font-size:12px; cursor:pointer;" onclick="submitEdit('<%= c.idComm %>')">Enregistrer</button>
-                        <button type="button" style="background:none; border:none; font-size:12px; cursor:pointer; color:#a8a8a8;" onclick="toggleEdit('<%= c.idComm %>')">Annuler</button>
+                        <button type="button" class="btn btn--primary btn--sm" onclick="submitEdit('<%= c.idComm %>')">Enregistrer</button>
+                        <button type="button" class="btn btn--ghost btn--sm" onclick="toggleEdit('<%= c.idComm %>')">Annuler</button>
                       </div>
                     </div>
                   </div>
@@ -622,13 +291,13 @@
                 <% renderCommentNode(c); %>
               <% }); %>
             <% } else { %>
-              <p id="no-comments" style="color: #737373; font-size: 13px;">Aucun commentaire pour le moment.</p>
+              <p id="no-comments" style="color: var(--text-muted); font-size: 13px;">Aucun commentaire pour le moment.</p>
             <% } %>
           </div>
 
           <div class="form-comment">
             <div id="replying-badge" class="replying-badge">
-              <span>Réponse à <strong id="replying-pseudo" style="color:#f5f5f5;">@pseudo</strong></span>
+              <span>Réponse à <strong id="replying-pseudo" style="color:var(--text-primary);">@pseudo</strong></span>
               <button type="button" onclick="cancelReply()">✕</button>
             </div>
             <div class="input-row">

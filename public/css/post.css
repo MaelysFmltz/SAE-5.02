@@ -19,9 +19,9 @@
 ============================================================ */
 
 .upload-box {
-    background: #15151d;
+    background: var(--bg-surface);
 
-    border: 1px solid #2b2b38;
+    border: 1px solid var(--border-strong);
 
     border-radius: 12px;
 
@@ -48,7 +48,7 @@
 
     margin-bottom: 8px;
 
-    color: #eeeeF2;
+    color: var(--text-primary);
 
     font-weight: bold;
 }
@@ -59,11 +59,11 @@ input[type="file"] {
 
     padding: 12px;
 
-    background: #101018;
+    background: var(--bg-surface);
 
-    color: #b7b6c5;
+    color: var(--text-secondary);
 
-    border: 1px solid #30303e;
+    border: 1px solid var(--border-strong);
 
     border-radius: 7px;
 }
@@ -73,11 +73,11 @@ textarea,
 select {
     width: 100%;
 
-    background: #101018;
+    background: var(--bg-surface);
 
-    color: #f4f4f7;
+    color: var(--text-primary);
 
-    border: 1px solid #30303e;
+    border: 1px solid var(--border-strong);
 
     border-radius: 7px;
 
@@ -110,9 +110,9 @@ select {
 
     padding: 15px;
 
-    background: #101018;
+    background: var(--bg-surface);
 
-    border: 1px solid #292936;
+    border: 1px solid var(--border-strong);
 
     border-radius: 9px;
 }
@@ -121,7 +121,7 @@ select {
 #preview-container p {
     margin-top: 0;
 
-    color: #9b9aaa;
+    color: var(--text-secondary);
 }
 
 
@@ -148,7 +148,7 @@ select {
 ============================================================ */
 
 .publish-button {
-    background: #d83ca9;
+    background: var(--accent-pink);
 
     color: white;
 
@@ -167,7 +167,7 @@ select {
 
 
 .publish-button:hover {
-    background: #c82f9b;
+    background: var(--accent-pink);
 }
 
 
@@ -181,7 +181,7 @@ select {
 #message {
     margin-top: 15px;
 
-    color: #9b9aaa;
+    color: var(--text-secondary);
 }
 
 
@@ -199,7 +199,7 @@ select {
 .file-help {
     margin-top: 8px;
 
-    color: #8f8e9d;
+    color: var(--text-secondary);
 
     font-size: 12px;
 
@@ -237,6 +237,6 @@ select {
 #video-preview {
     background: #000;
 }
-.editor-open-button{display:block;margin-top:12px;background:#20202b;border:1px solid #363647;color:#fff;border-radius:7px;padding:9px 13px;cursor:pointer;font-weight:bold}.editor-open-button:hover:not(:disabled){background:#2a2a38}.editor-open-button:disabled{opacity:.45;cursor:not-allowed}#message.error,.editor-message.error{color:#ff8080}
+.editor-open-button{display:block;margin-top:12px;background:var(--bg-hover);border:1px solid var(--border-strong);color:var(--text-primary);border-radius:7px;padding:9px 13px;cursor:pointer;font-weight:bold}.editor-open-button:hover:not(:disabled){background:var(--bg-hover)}.editor-open-button:disabled{opacity:.45;cursor:not-allowed}#message.error,.editor-message.error{color:var(--danger)}
 
 

@@ -35,7 +35,7 @@
   font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: 4px;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .brand-tagline {
@@ -65,8 +65,8 @@
 }
 
 .tab.active {
-  color: #ffffff;
-  border-bottom: 2px solid #d83d97;
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--accent);
 }
 
 .form-group {

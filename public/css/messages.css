@@ -121,7 +121,7 @@
   .bubble.mine {
     align-self: flex-end;
     background: var(--gradient-pixora);
-    color: #ffffff;
+    color: var(--text-primary);
     border-bottom-right-radius: 4px;
   }
   
@@ -242,7 +242,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: #ffffff;
+    color: var(--text-primary);
   }
 
   .group-members-preview {
@@ -317,13 +317,13 @@
     border-radius: 8px;
     padding: 4px 10px;
     font-size: 0.75rem;
-    color: #ff6b6b;
+    color: var(--danger);
     cursor: pointer;
   }
 
   .btn-remove-member:hover {
     background-color: rgba(255, 107, 107, 0.1);
-    border-color: #ff6b6b;
+    border-color: var(--danger);
   }
 
   .group-title-input {
@@ -378,7 +378,7 @@
 
   .add-participant-panel .btn-primary {
     background: var(--gradient-pixora);
-    color: #ffffff;
+    color: var(--text-primary);
     border: none;
   }
 
@@ -470,4 +470,118 @@
 
 .reaction-choice.selected {
   background: rgba(194, 64, 149, 0.3);
+}
+
+/* ==========================================
+   CONVERSATION (anciennement dans conversation.ejs)
+========================================== */
+
+/* Bouton de signalement sur les messages */
+.bubble {
+  position: relative;
+}
+
+.bubble.theirs .bubble-report-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 2px 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.7;
+  transition: opacity 0.15s, color 0.15s, background 0.15s;
+}
+
+.bubble.theirs:hover .bubble-report-btn {
+  opacity: 1;
+  color: var(--danger);
+  background: rgba(239, 68, 68, 0.15);
+}
+
+/* Modale de signalement universelle */
+.report-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.report-modal-overlay.open {
+  display: flex;
+}
+.report-modal-card {
+  width: 90%;
+  max-width: 440px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+}
+.report-modal-card h3 {
+  margin: 0 0 16px 0;
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 700;
+}
+.report-modal-card label {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.report-modal-card select, .report-modal-card textarea {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 13px;
+  box-sizing: border-box;
+  margin-bottom: 14px;
+  outline: none;
+}
+.report-modal-card select:focus, .report-modal-card textarea:focus {
+  border-color: var(--accent);
+}
+.report-modal-card textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+.report-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+.report-modal-actions button {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+.report-btn-cancel {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.report-btn-submit {
+  background: var(--danger);
+  color: var(--text-primary);
+}
+.report-btn-submit:hover {
+  background: var(--danger);
 }

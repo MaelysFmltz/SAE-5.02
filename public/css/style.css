@@ -27,6 +27,7 @@
   --accent-hover: #a160f0;
   --accent-soft: rgba(144, 70, 235, 0.15);
   --accent-pink: #d83d97;
+  --accent-light: #c4a4ff;     /* liens, hashtags */
   --gradient-pixora: linear-gradient(135deg, #f35b6b 0%, #d83d97 50%, #7d33d9 100%);
 
   /* Couleurs d'état */
@@ -42,7 +43,11 @@
   --info: #58a6ff;
   --info-soft: rgba(88, 166, 255, 0.12);
   --info-border: rgba(88, 166, 255, 0.35);
+  --danger-light: #ffb4c0;
+  --success-light: #a7f3d0;
+  --warning-light: #fde68a;
   --like: #ed4956;
+  --dislike: #5b8cff;
 
   /* Formes */
   --radius-sm: 6px;
@@ -81,7 +86,7 @@ body {
   width: 100%;
   padding: 0.85rem;
   background: var(--gradient-pixora);
-  color: #ffffff;
+  color: var(--text-primary);
   border: none;
   border-radius: 8px;
   font-size: 0.95rem;
@@ -109,7 +114,7 @@ body {
 .alert-error {
   background-color: rgba(239, 68, 68, 0.15);
   border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #f87171;
+  color: var(--danger);
 }
 
 /* Conteneur principal : pleine largeur */
@@ -180,7 +185,7 @@ body {
 
 .nav-create {
   background: var(--gradient-pixora);
-  color: #ffffff !important;
+  color: var(--text-primary) !important;
   border-radius: 12px;
   width: 40px;
   height: 40px;
@@ -349,7 +354,7 @@ body {
   padding: 0 4px;
   border-radius: 8px;
   background: var(--gradient-pixora);
-  color: #ffffff;
+  color: var(--text-primary);
   font-size: 0.65rem;
   font-weight: 700;
   display: flex;
@@ -563,7 +568,7 @@ body {
 
 .btn--primary {
   background: var(--gradient-pixora);
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .btn--primary:hover:not(:disabled) {
@@ -700,4 +705,195 @@ body {
   .app-container {
     padding-bottom: 0;
   }
+}
+
+/* ==========================================
+   FENÊTRE DE SIGNALEMENT (fil, profil, messagerie)
+========================================== */
+.report-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: var(--overlay);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.report-modal-overlay.open {
+  display: flex;
+}
+
+.report-modal-card {
+  width: 90%;
+  max-width: 460px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+.report-modal-card h3 {
+  margin: 0 0 16px 0;
+  color: var(--text-primary);
+  font-size: 1.1rem;
+}
+
+.report-modal-card label {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  margin-bottom: 6px;
+}
+
+.report-modal-card select,
+.report-modal-card textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  margin-bottom: 14px;
+  outline: none;
+}
+
+.report-modal-card select:focus,
+.report-modal-card textarea:focus {
+  border-color: var(--border-focus);
+}
+
+.report-modal-card textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.report-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.report-modal-actions button {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.report-btn-cancel {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong) !important;
+  color: var(--text-primary);
+}
+
+.report-btn-cancel:hover {
+  background: var(--bg-hover);
+}
+
+.report-btn-submit {
+  background: var(--danger);
+  color: var(--text-primary);
+}
+
+.report-btn-submit:hover {
+  opacity: 0.9;
+}
+
+/* ==========================================
+   FENÊTRE DUO / COLLAGE (partials/remixModal.ejs)
+========================================== */
+.remix-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(3px);
+  padding: 16px;
+}
+
+.remix-modal-overlay.open {
+  display: flex;
+}
+
+.remix-modal-sheet {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-surface);
+  border-radius: 18px;
+  padding: 20px;
+  color: var(--text-primary);
+}
+
+.remix-modal-sheet h2 {
+  margin: 0 0 14px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.remix-modal-sheet label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 12px 0 4px;
+}
+
+.remix-modal-sheet input[type="file"],
+.remix-modal-sheet textarea,
+.remix-modal-sheet select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.remix-modal-sheet textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+
+.remix-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.remix-modal-actions button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.remix-modal-cancel {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.remix-modal-submit {
+  background: var(--primary);
+  color: var(--text-primary);
+}
+
+.remix-modal-message {
+  margin-top: 10px;
+  font-size: 13px;
+  min-height: 16px;
+  color: var(--danger);
 }

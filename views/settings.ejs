@@ -6,135 +6,6 @@
   <title>Paramètres — Pixora</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/settings.css">
-  <style>
-    .blocked-user-item {
-      padding: 12px 14px;
-      border-bottom: 1px solid #24272c;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .blocked-user-item:last-child {
-      border-bottom: none;
-    }
-    .blocked-user-info strong {
-      color: #f8fafc;
-      font-size: 0.95rem;
-    }
-    .blocked-user-info strong a {
-      color: inherit;
-      text-decoration: none;
-    }
-    .blocked-user-info strong a:hover {
-      color: #60a5fa;
-      text-decoration: underline;
-    }
-    .blocked-user-meta {
-      font-size: 0.8rem;
-      color: #8b949e;
-      margin-top: 4px;
-    }
-    .btn-unblock {
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      color: #f87171;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .btn-unblock:hover {
-      background: rgba(239, 68, 68, 0.25);
-      border-color: #ef4444;
-      color: #fff;
-    }
-
-    .report-history-item {
-      padding: 14px;
-      border-bottom: 1px solid #24272c;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .report-history-item:last-child {
-      border-bottom: none;
-    }
-    .report-item-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .report-target-title {
-      font-size: 0.95rem;
-      color: #f8fafc;
-    }
-    .report-target-title a {
-      color: #60a5fa;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .report-target-title a:hover {
-      text-decoration: underline;
-    }
-    .badge-report {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-    .badge-en_attente { background: #854d0e; color: #fef08a; }
-    .badge-traite { background: #166534; color: #bbf7d0; }
-    .badge-rejete { background: #991b1b; color: #fecaca; }
-
-    .report-detail-box {
-      background: #161822;
-      border-left: 3px solid #3b82f6;
-      border-radius: 4px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      color: #cbd5e1;
-    }
-    .report-moderation-box {
-      background: #131c17;
-      border-left: 3px solid #10b981;
-      border-radius: 4px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      color: #a7f3d0;
-    }
-    .report-moderation-box.rejected {
-      background: #1c1418;
-      border-left-color: #f43f5e;
-      color: #fecdd3;
-    }
-    .report-meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      color: #8b949e;
-      margin-top: 4px;
-    }
-    .btn-delete-report {
-      background: transparent;
-      border: none;
-      color: #ef4444;
-      font-size: 0.8rem;
-      cursor: pointer;
-      padding: 2px 4px;
-      text-decoration: underline;
-    }
-    .btn-delete-report:hover {
-      color: #f87171;
-    }
-  </style>
 </head>
 <body>
   <header class="app-header app-header--wide">
@@ -522,13 +393,13 @@
 
               <div class="report-detail-box">
                 <div><strong>Motif :</strong> ${escapeHtml(motifPrincipal)}</div>
-                ${detailsMotif ? `<div style="margin-top: 4px; color: #f1f5f9;"><strong>Commentaire transmis :</strong> ${escapeHtml(detailsMotif)}</div>` : ''}
+                ${detailsMotif ? `<div style="margin-top: 4px; color: var(--text-primary);"><strong>Commentaire transmis :</strong> ${escapeHtml(detailsMotif)}</div>` : ''}
               </div>
 
               ${r.reponseModeration ? `
                 <div class="report-moderation-box ${isRejete ? 'rejected' : ''}">
                   <strong>Retour de la modération :</strong>
-                  <p style="margin-top: 4px; color: #f8fafc;">« ${escapeHtml(r.reponseModeration)} »</p>
+                  <p style="margin-top: 4px; color: var(--text-primary);">« ${escapeHtml(r.reponseModeration)} »</p>
                 </div>
               ` : ''}
 

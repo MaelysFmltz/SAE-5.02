@@ -1,0 +1,124 @@
+/* ==========================================
+   CENTRE D'ADMINISTRATION / MODÉRATION
+   (chargé après settings.css, dont il réutilise la mise en page)
+========================================== */
+
+.filter-btn.active {
+  background: var(--accent) !important;
+  color: var(--text-primary) !important;
+}
+.ticket-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.ticket-card p {
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+}
+.reason-box {
+  margin: 8px 0;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  border-left: 3px solid var(--danger);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--danger-light);
+}
+.preview-box {
+  margin: 8px 0;
+  padding: 8px 12px;
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.response-box {
+  margin: 8px 0;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  border-left: 3px solid var(--success);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--success-light);
+}
+.response-box.rejected {
+  background: var(--bg-surface);
+  border-left-color: var(--danger);
+  color: var(--danger-light);
+}
+.badge-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.btn-ticket-action {
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-traiter { background: var(--accent); color: var(--text-primary); }
+.btn-rejeter { background: #374151; color: var(--text-primary); }
+
+/* Modale de décision de modération */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+.modal-decision-card {
+  width: 90%;
+  max-width: 480px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+.modal-decision-card h3 {
+  margin: 0 0 10px 0;
+  color: var(--text-primary);
+  font-size: 18px;
+}
+.modal-decision-card p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.modal-decision-card textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 90px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 14px;
+  padding: 10px;
+  outline: none;
+  resize: vertical;
+  margin-bottom: 16px;
+}
+.modal-decision-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
