@@ -1,0 +1,40 @@
+<%
+  /*
+   * Vignette carrée d'une publication pour la grille du profil.
+   *   include('partials/postThumb', { publication })
+   * Le clic ouvre la page de la publication (où se trouvent les actions
+   * complètes : réactions, commentaires, légende, suppression).
+   */
+  const thumbMedia = publication.nomMedia || publication.originalNomMedia;
+  const thumbType = publication.nomMedia ? publication.typeMedia : publication.originalTypeMedia;
+  const thumbTexte = publication.contenuPub || publication.originalContenuPub || '';
+  const thumbIcones = { repost: 'Repost', duo: 'Duo', collage: 'Collage' };
+%>
+<a href="/publication/<%= publication.idPubli %>" class="post-thumb" title="<%= thumbTexte.slice(0, 80) %>">
+  <% if (thumbMedia && thumbType === 'video') { %>
+    <video src="/uploads/<%= thumbMedia %>#t=0.1" muted playsinline preload="metadata"></video>
+  <% } else if (thumbMedia) { %>
+    <img src="/uploads/<%= thumbMedia %>" alt="" loading="lazy">
+  <% } else { %>
+    <span class="post-thumb__text"><%= thumbTexte.slice(0, 90) || 'Publication' %></span>
+  <% } %>
+
+  <% if (thumbIcones[publication.typePublication]) { %>
+    <span class="post-thumb__badge"><%= thumbIcones[publication.typePublication] %></span>
+  <% } else if (thumbType === 'video') { %>
+    <span class="post-thumb__badge" aria-label="Vidéo">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+    </span>
+  <% } %>
+
+  <span class="post-thumb__overlay">
+    <span>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.7 2.9 5 6.6 5c2 0 3.6 1.1 4.4 2.6h2C13.8 6.1 15.4 5 17.4 5c3.7 0 5.7 3.7 4.2 6.9C19.5 16.4 12 21 12 21z"></path></svg>
+      <%= publication.likes || 0 %>
+    </span>
+    <span>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11.5C20 15.6 16.4 19 12 19c-1.2 0-2.4-.2-3.4-.7L4 20l1.2-3.8C4.4 14.9 4 13.3 4 11.5 4 7.4 7.6 4 12 4s8 3.4 8 7.5z"></path></svg>
+      <%= publication.nombreCommentaires || 0 %>
+    </span>
+  </span>
+</a>
