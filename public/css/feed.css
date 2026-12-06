@@ -18,7 +18,7 @@
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--gradient-pixora);
   color: var(--text-primary);
   font-size: 0.65rem;
@@ -53,18 +53,16 @@
 
 .card {
     background: var(--bg-surface);
-    border: 1px solid var(--border-strong);
-    border-radius: 18px;
-    padding: 24px;
-    margin-bottom: 20px;
-    box-shadow:
-        0 8px 30px rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
 }
 
 .card h2 {
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     color: var(--text-primary);
-    font-size: 22px;
+    font-size: 1.3rem;
 }
 
 .card h3 {
@@ -85,23 +83,15 @@
 
 .publication-card {
     background: var(--bg-surface);
-    border: 1px solid var(--border-strong);
-    border-radius: 18px;
-    padding: 22px;
-    margin-bottom: 20px;
-    box-shadow:
-        0 8px 30px rgba(0, 0, 0, 0.25);
-    transition:
-        transform 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s ease;
 }
 
 .publication-card:hover {
-    transform: translateY(-2px);
     border-color: var(--border-strong);
-    box-shadow:
-        0 12px 35px rgba(0, 0, 0, 0.35);
 }
 
 /* ==========================================
@@ -166,7 +156,7 @@
     margin-top: 12px;
     margin-bottom: 15px;
     padding: 11px 14px;
-    border-radius: 12px;
+    border-radius: var(--radius);
     background: var(--bg-surface);
     border: 1px solid var(--border-strong);
     color: var(--text-secondary);
@@ -197,7 +187,7 @@
 .feed-post {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
-    border-radius: 12px;
+    border-radius: var(--radius);
     overflow: hidden;
 }
 
@@ -308,7 +298,7 @@
     bottom: 6px;
     left: 6px;
     padding: 2px 8px;
-    border-radius: 10px;
+    border-radius: var(--radius);
     background: rgba(0, 0, 0, 0.6);
     color: var(--text-primary);
     font-size: 0.75rem;
@@ -363,7 +353,7 @@
     padding: 10px 14px;
     background-color: var(--bg-elevated);
     border: 1px solid var(--border-color);
-    border-radius: 10px;
+    border-radius: var(--radius);
     text-decoration: none;
     color: inherit;
     transition: border-color 0.2s, background-color 0.2s;
@@ -438,7 +428,7 @@
     cursor: pointer;
     font-size: 12px;
     padding: 3px 5px;
-    border-radius: 8px;
+    border-radius: var(--radius);
     transition:
         color 0.15s ease,
         background 0.15s ease;
@@ -544,7 +534,7 @@
 
     .publication-card {
         padding: 17px;
-        border-radius: 15px;
+        border-radius: var(--radius-lg);
     }
 
     .publication-header {
@@ -652,7 +642,7 @@
     width: 320px;
     background: var(--bg-surface);
     border: 1px solid var(--border-strong);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
     overflow: hidden;
     z-index: 950;
@@ -675,7 +665,7 @@
     justify-content: center;
     padding: 5px;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
@@ -784,7 +774,7 @@
   width: 100%;
   min-height: 250px;
   margin-top: 15px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   display: flex;
@@ -821,7 +811,7 @@
   margin-top: 14px;
   padding: 12px 14px;
   border: 1px solid var(--border-strong);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--bg-surface);
   color: var(--text-secondary);
 }
@@ -963,7 +953,7 @@
   width: 42px;
   height: 4px;
   margin: 10px auto 6px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: #a5a7b0;
 }
 
@@ -1130,4 +1120,10 @@
     padding-left: 14px;
     padding-right: 14px;
   }
+}
+
+@media (min-width: 1024px) {
+    .back-to-top {
+        bottom: 24px;
+    }
 }

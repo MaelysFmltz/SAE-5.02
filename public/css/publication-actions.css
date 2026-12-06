@@ -31,7 +31,7 @@
   margin: 8px 0 12px;
   padding: 10px;
   border: 1px solid rgba(167, 139, 250, 0.28);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: rgba(17, 15, 26, 0.88);
 }
 .publication-caption-editor[hidden] { display: none !important; }
@@ -44,7 +44,7 @@
   box-sizing: border-box;
   padding: 9px 10px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius);
   color: var(--text-primary);
   background: var(--bg-input);
   font: inherit;
@@ -53,7 +53,7 @@
 .publication-caption-editor-actions button {
   padding: 7px 11px;
   border: 1px solid var(--border-strong);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   color: var(--accent-light);
   background: var(--accent-soft);
   cursor: pointer;

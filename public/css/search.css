@@ -17,7 +17,7 @@
   gap: 12px;
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 10px 16px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -98,7 +98,7 @@
   padding: 14px 16px;
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: var(--radius);
   text-decoration: none;
   color: inherit;
   transition: border-color 0.2s, background-color 0.2s;
@@ -173,7 +173,7 @@
 .chip-count {
   background: rgba(255, 255, 255, 0.12);
   padding: 1px 7px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   font-size: 0.75rem;
   color: var(--text-primary);
 }
@@ -193,7 +193,7 @@
   padding: 10px 14px;
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: var(--radius);
   text-decoration: none;
   color: inherit;
   transition: border-color 0.2s;
@@ -254,7 +254,7 @@
 .mosaic-post-card {
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: var(--radius);
   overflow: hidden;
   display: flex;
   flex-direction: column;

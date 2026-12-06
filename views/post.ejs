@@ -32,15 +32,10 @@
             <strong><%= post.auteurPseudo || 'Utilisateur #' + post.idUser %></strong>
           </a>
 
-          <span class="publication-type">
-            <% if (post.typePublication === 'repost') { %>
-              Repost
-            <% } else if (post.typePublication === 'duo') { %>
-              Duo
-            <% } else if (post.typePublication === 'collage') { %>
-              Collage
-            <% } %>
-          </span>
+          <% const libellesType = { repost: 'Repost', duo: 'Duo', collage: 'Collage' }; %>
+          <% if (libellesType[post.typePublication]) { %>
+            <span class="publication-type"><%= libellesType[post.typePublication] %></span>
+          <% } %>
 
           <% 
             const userObj = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : ((typeof user !== 'undefined' && user) ? user : null);

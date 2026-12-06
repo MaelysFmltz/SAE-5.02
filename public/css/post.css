@@ -23,7 +23,7 @@
 
     border: 1px solid var(--border-strong);
 
-    border-radius: 12px;
+    border-radius: var(--radius);
 
     padding: 28px;
 }
@@ -65,7 +65,7 @@ input[type="file"] {
 
     border: 1px solid var(--border-strong);
 
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
 }
 
 
@@ -79,7 +79,7 @@ select {
 
     border: 1px solid var(--border-strong);
 
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
 
     padding: 12px;
 
@@ -114,7 +114,7 @@ select {
 
     border: 1px solid var(--border-strong);
 
-    border-radius: 9px;
+    border-radius: var(--radius);
 }
 
 
@@ -136,7 +136,7 @@ select {
 
     margin: auto;
 
-    border-radius: 8px;
+    border-radius: var(--radius);
 
     object-fit: contain;
     background: #000000;
@@ -154,7 +154,7 @@ select {
 
     border: none;
 
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
 
     padding: 11px 20px;
 
@@ -210,7 +210,7 @@ select {
 .preview-container {
     margin-top: 20px;
     padding: 15px;
-    border-radius: 10px;
+    border-radius: var(--radius);
     background: var(--bg-input);
     border: 1px solid var(--border-color);
 }
@@ -229,7 +229,7 @@ select {
     max-width: 100%;
     max-height: calc(100dvh - 180px);
     margin: 0 auto;
-    border-radius: 10px;
+    border-radius: var(--radius);
     object-fit: contain;
     background: #000000;
 }
@@ -237,6 +237,6 @@ select {
 #video-preview {
     background: #000;
 }
-.editor-open-button{display:block;margin-top:12px;background:var(--bg-hover);border:1px solid var(--border-strong);color:var(--text-primary);border-radius:7px;padding:9px 13px;cursor:pointer;font-weight:bold}.editor-open-button:hover:not(:disabled){background:var(--bg-hover)}.editor-open-button:disabled{opacity:.45;cursor:not-allowed}#message.error,.editor-message.error{color:var(--danger)}
+.editor-open-button{display:block;margin-top:12px;background:var(--bg-hover);border:1px solid var(--border-strong);color:var(--text-primary);border-radius:var(--radius-sm);padding:9px 13px;cursor:pointer;font-weight:bold}.editor-open-button:hover:not(:disabled){background:var(--bg-hover)}.editor-open-button:disabled{opacity:.45;cursor:not-allowed}#message.error,.editor-message.error{color:var(--danger)}
 
 

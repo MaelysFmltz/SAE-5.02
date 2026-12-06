@@ -2,11 +2,11 @@
    PAGE D'UNE PUBLICATION (/publication/:id)
 ========================================== */
 
-.post-container { max-width: 520px; margin: 20px auto 80px auto; padding: 0 12px; }
+.post-container { max-width: var(--page-width); margin: 0 auto; padding: 20px 16px 24px; }
 .post-card { 
   background: var(--bg-surface); 
   border: 1px solid var(--border-color); 
-  border-radius: 12px; 
+  border-radius: var(--radius); 
   overflow: hidden; 
 }
 .post-header { 
@@ -66,7 +66,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   cursor: pointer;
   color: var(--text-secondary);
   font-size: 13px;
@@ -112,7 +112,7 @@
   scrollbar-color: #363636 transparent;
 }
 .comment-list::-webkit-scrollbar { width: 4px; }
-.comment-list::-webkit-scrollbar-thumb { background: var(--bg-hover); border-radius: 4px; }
+.comment-list::-webkit-scrollbar-thumb { background: var(--bg-hover); border-radius: var(--radius-sm); }
 
 .comment-item { font-size: 13px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
 .comment-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -145,7 +145,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   transition: color 0.15s;
 }
 .btn-comment-action:hover { color: var(--text-primary); }
@@ -203,7 +203,7 @@
   color: var(--text-muted);
   cursor: pointer;
   padding: 4px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -220,7 +220,7 @@
   background: var(--bg-elevated); 
   color: var(--text-primary); 
   border: 1px solid var(--border-strong); 
-  border-radius: 6px; 
+  border-radius: var(--radius-sm); 
   padding: 6px; 
   font-family: inherit; 
   box-sizing: border-box; 
@@ -233,7 +233,7 @@
   justify-content: space-between;
   background: var(--bg-elevated);
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   font-size: 12px;
   color: var(--text-secondary);
   margin-bottom: 8px;
@@ -260,10 +260,10 @@
 .char-counter { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 4px; padding-right: 8px; }
 
 .delete-post {
-  background: var(--danger);
-  color: var(--text-primary);
-  border: none;
-  border-radius: 6px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sm);
   padding: 6px 12px;
   font-size: 12px;
   font-weight: 600;
@@ -271,7 +271,7 @@
   transition: opacity 0.15s;
 }
 .delete-post:hover {
-  opacity: 0.85;
+  background: rgba(240, 80, 110, 0.22);
 }
 
 /* Modales */
@@ -290,7 +290,7 @@
   border: 1px solid var(--border-color);
   width: 90%;
   max-width: 380px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   padding: 20px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
   text-align: left;
@@ -298,10 +298,10 @@
 .pixora-modal-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin: 0 0 8px 0; }
 .pixora-modal-text { font-size: 13px; color: var(--text-secondary); margin: 0 0 18px 0; }
 .pixora-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
-.btn-modal-delete { background: var(--danger); color: var(--text-primary); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
+.btn-modal-delete { background: var(--danger); color: var(--text-primary); border: none; padding: 8px 14px; border-radius: var(--radius); font-weight: 600; font-size: 13px; cursor: pointer; }
 .btn-modal-delete:hover { background: var(--danger); }
-.btn-modal-cancel { background: var(--bg-hover); color: var(--text-primary); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
-.btn-modal-primary { background: var(--accent); color: var(--text-primary); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
+.btn-modal-cancel { background: var(--bg-hover); color: var(--text-primary); border: none; padding: 8px 14px; border-radius: var(--radius); font-weight: 600; font-size: 13px; cursor: pointer; }
+.btn-modal-primary { background: var(--accent); color: var(--text-primary); border: none; padding: 8px 14px; border-radius: var(--radius); font-weight: 600; font-size: 13px; cursor: pointer; }
 
 .report-field { margin-bottom: 12px; }
 .report-field label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; font-weight: 600; }
@@ -310,7 +310,7 @@
   background: var(--bg-input);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 8px 10px;
   font-size: 13px;
   box-sizing: border-box;
