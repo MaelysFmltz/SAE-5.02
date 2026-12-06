@@ -96,3 +96,35 @@
 .form-group input:focus {
   border-color: var(--border-focus);
 }
+/* ==========================================
+   PAGES D'ÉTAT (compte suspendu, erreur)
+========================================== */
+.auth-card--status {
+  text-align: center;
+}
+
+.status-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+}
+
+.status-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.status-text {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}

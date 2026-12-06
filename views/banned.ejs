@@ -1,0 +1,49 @@
+<%
+  const messagesStatut = {
+    suspendu: {
+      titre: 'Compte suspendu',
+      texte: 'Votre compte est temporairement suspendu. Vous pourrez de nouveau vous connecter à la levée de la suspension.'
+    },
+    banni: {
+      titre: 'Compte banni',
+      texte: 'Votre compte a été banni pour non-respect des règles de la communauté.'
+    },
+    supprime: {
+      titre: 'Compte supprimé',
+      texte: 'Ce compte a été supprimé et n\'est plus accessible.'
+    }
+  };
+  const info = messagesStatut[statut] || messagesStatut.suspendu;
+%>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixora — <%= info.titre %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card auth-card--status">
+      <div class="brand-header">
+        <img src="/images/logo.jpg" alt="Pixora Logo" class="brand-logo">
+        <h1 class="brand-title">PIXOR<span class="gradient-letter">A</span></h1>
+      </div>
+
+      <div class="status-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+        </svg>
+      </div>
+
+      <h2 class="status-title"><%= info.titre %></h2>
+      <p class="status-text"><%= info.texte %></p>
+
+      <a href="/login" class="btn btn--secondary btn--block">Retour à la connexion</a>
+    </div>
+  </div>
+</body>
+</html>
