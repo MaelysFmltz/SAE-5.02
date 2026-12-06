@@ -421,12 +421,13 @@ describe('API commentaires - comportement fonctionnel', () => {
   );
 
   test(
-    "GET /api/comments/view/:idPubli sur une publication inexistante ne plante pas (fallback)",
+    "GET /api/comments/view/:idPubli sur une publication inexistante renvoie une page 404 (sans planter)",
     async () => {
       const res = await request(app)
         .get('/api/comments/view/9999');
 
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(404);
+      expect(res.text).toContain('introuvable');
     }
   );
 

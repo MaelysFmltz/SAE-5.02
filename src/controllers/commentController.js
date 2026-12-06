@@ -91,13 +91,7 @@ async function renderPostPage(req, res) {
     }
 
     if (!post) {
-      post = {
-        idPubli,
-        idUser: 1,
-        contenuPub: 'Publication introuvable ou supprimée',
-        visibilite: 1,
-        pseudo: 'Inconnu'
-      };
+      return res.status(404).render('error', { message: 'Cette publication est introuvable ou a été supprimée.' });
     }
 
     let rawComments = [];
