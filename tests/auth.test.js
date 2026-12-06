@@ -91,6 +91,23 @@ describe('POST /api/auth/register', () => {
     expect(res.status).toBe(400);
   });
 
+  test('refuse une inscription dont la confirmation du mot de passe est différente', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ ...validUser, pseudo: 'confirmko', email: 'confirmko@test.com', confirmationMotDePasse: 'Autre1234!' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Les mots de passe ne correspondent pas');
+  });
+
+  test('accepte une inscription dont la confirmation du mot de passe est identique', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ ...validUser, pseudo: 'confirmok', email: 'confirmok@test.com', confirmationMotDePasse: validUser.motDePasse });
+
+    expect(res.status).toBe(201);
+  });
+
   test('crée un profil vide en même temps que le compte', async () => {
     await request(app).post('/api/auth/register').send(validUser);
 

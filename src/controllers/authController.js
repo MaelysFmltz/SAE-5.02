@@ -32,8 +32,17 @@ async function register(req, res) {
       pseudo,
       email,
       motDePasse,
+      confirmationMotDePasse,
       dateNaissance
     } = req.body;
+
+    // Confirmation facultative côté API, mais si elle est envoyée (formulaire
+    // d'inscription), elle doit être identique au mot de passe.
+    if (confirmationMotDePasse !== undefined && confirmationMotDePasse !== motDePasse) {
+      return res.status(400).json({
+        error: 'Les mots de passe ne correspondent pas'
+      });
+    }
 
     const user = await authService.register(
       pseudo,
