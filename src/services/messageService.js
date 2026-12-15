@@ -2,7 +2,10 @@
  * Service Message
  * Logique métier pour l'envoi et la lecture des messages :
  * validation du contenu, vérification d'appartenance à la conversation
- * (via conversationService), marquage en lu.
+ * (via conversationService), blocages, marquage en lu, modification,
+ * suppression « douce » et réactions emoji.
+ * Chaque fonction lève une erreur avec un code HTTP (httpError) si l'action
+ * est refusée ; le contrôleur la transforme en réponse JSON.
  */
 const messageModel = require('../models/messageModel');
 const conversationModel = require('../models/conversationModel');
@@ -18,6 +21,10 @@ const CONTENU_MAX_LENGTH = 2000;
 // Liste fermée des réactions possibles (l'ordre est celui de l'affichage)
 const EMOJIS_AUTORISES = ['❤️', '😂', '😮', '😢', '😡', '👍'];
 
+/**
+ * Crée une erreur portant un code HTTP (err.status). Le contrôleur la transmet
+ * à repondreErreur, qui renvoie ce code et le message au client.
+ */
 function httpError(message, status) {
   const err = new Error(message);
   err.status = status;
@@ -93,12 +100,21 @@ function regrouperReactions(lignes, idUserCourant) {
     .map(emoji => parEmoji.get(emoji));
 }
 
+/**
+ * Ajoute à un message la liste de ses réactions regroupées par emoji
+ * (voir regrouperReactions). Un message supprimé n'a jamais de réactions.
+ */
 function avecReactions(message, idUserCourant) {
   if (!message) return message;
   const lignes = message.supprime ? [] : messageReactionModel.getReactionsForMessage(message.idMessage);
   return { ...message, reactions: regrouperReactions(lignes, idUserCourant) };
 }
 
+/**
+ * Nettoie et valide le texte d'un message avant de l'enregistrer.
+ * Renvoie le texte nettoyé (sanitizeText), ou lève une erreur 400 s'il n'est pas
+ * une chaîne, s'il est vide après nettoyage, ou s'il dépasse CONTENU_MAX_LENGTH.
+ */
 function validerContenu(contenu) {
   if (typeof contenu !== 'string') {
     throw httpError('Le message ne peut pas être vide', 400);
@@ -117,6 +133,13 @@ function validerContenu(contenu) {
   return contenuNettoye;
 }
 
+/**
+ * Envoie un message dans une conversation.
+ * Vérifie : appartenance à la conversation (403), blocage en conversation directe (403),
+ * contenu valide (400). L'enregistrement et la réapparition de la conversation chez
+ * ceux qui l'avaient masquée se font dans une même transaction.
+ * Renvoie le message créé, avec une liste de réactions vide.
+ */
 async function sendMessage(idConversation, idUser, contenu) {
   conversationService.ensureIsMember(idConversation, idUser);
 
@@ -137,6 +160,12 @@ async function sendMessage(idConversation, idUser, contenu) {
   return { ...message, reactions: [] };
 }
 
+/**
+ * Renvoie les messages d'une conversation vus par idUser, du plus ancien au plus
+ * récent, chacun avec ses réactions regroupées. Les messages que ce membre a effacés
+ * de son historique (idMessageMasqueJusqua) sont exclus.
+ * Les réactions sont chargées en une seule requête puis réparties par message.
+ */
 async function getMessages(idConversation, idUser) {
   conversationService.ensureIsMember(idConversation, idUser);
 
@@ -157,6 +186,11 @@ async function getMessages(idConversation, idUser) {
   }));
 }
 
+/**
+ * Marque la conversation comme lue pour idUser : pose « lu » sur les messages des
+ * autres (indicateur global) ET avance son marque-page personnel
+ * (idDernierMessageLu), qui sert au compteur de messages non lus.
+ */
 async function markAsRead(idConversation, idUser) {
   conversationService.ensureIsMember(idConversation, idUser);
   const result = messageModel.markConversationAsRead(idConversation, idUser);
@@ -164,6 +198,12 @@ async function markAsRead(idConversation, idUser) {
   return result;
 }
 
+/**
+ * Modifie le texte d'un message.
+ * Seul l'auteur peut modifier (403), et pas un message supprimé (400).
+ * Le nouveau texte passe par la même validation qu'à l'envoi.
+ * Renvoie le message mis à jour (date de modification remplie) avec ses réactions.
+ */
 async function editMessage(idConversation, idUser, idMessage, contenu) {
   conversationService.ensureIsMember(idConversation, idUser);
 
@@ -182,6 +222,12 @@ async function editMessage(idConversation, idUser, idMessage, contenu) {
   return avecReactions(messageModel.updateContenu(idMessage, contenuNettoye), idUser);
 }
 
+/**
+ * Supprime un message « en douceur » : la ligne reste en base, mais son texte est
+ * effacé et il s'affiche « Ce message a été supprimé ».
+ * Autorisé pour l'auteur du message, ou pour le chef (créateur) d'un groupe
+ * qui modère ; sinon 403. Un message déjà supprimé renvoie 400.
+ */
 async function deleteMessage(idConversation, idUser, idMessage) {
   conversationService.ensureIsMember(idConversation, idUser);
 
@@ -237,6 +283,11 @@ async function reagirMessage(idConversation, idUser, idMessage, emoji) {
   return avecReactions(messageModel.getMessageById(idMessage), idUser);
 }
 
+/**
+ * Retire la réaction de idUser sur un message (route DELETE .../reaction).
+ * Vérifie l'appartenance à la conversation et que le message est visible pour lui.
+ * Renvoie le message avec ses réactions à jour.
+ */
 async function retirerReaction(idConversation, idUser, idMessage) {
   conversationService.ensureIsMember(idConversation, idUser);
   getMessageDeLaConversation(idConversation, idMessage, idUser);

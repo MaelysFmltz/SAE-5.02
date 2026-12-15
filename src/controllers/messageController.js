@@ -1,7 +1,9 @@
 /**
  * Controller Message
  * Reçoit les requêtes HTTP liées aux messages d'une conversation
- * (lecture, envoi, marquage en lu), délègue à messageService.
+ * (lecture, envoi, marquage en lu, modification, suppression, réactions) :
+ * lit et vérifie les paramètres de l'URL, délègue à messageService, puis renvoie
+ * du JSON. Les erreurs (err.status) sont converties en réponse par repondreErreur.
  */
 
 const { repondreErreur } = require('../utils/httpErrors');
@@ -22,6 +24,11 @@ function parseIdConversation(raw) {
   return idConversation;
 }
 
+/**
+ * GET /api/conversations/:idConversation/messages
+ * Renvoie les messages de la conversation (avec leurs réactions) en JSON.
+ * Appelé au chargement de la page puis toutes les 3 s par public/js/messages.js.
+ */
 async function getMessages(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);
@@ -32,6 +39,10 @@ async function getMessages(req, res) {
   }
 }
 
+/**
+ * POST /api/conversations/:idConversation/messages   corps : { contenu }
+ * Envoie un message ; répond 201 avec le message créé.
+ */
 async function sendMessage(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);
@@ -43,6 +54,10 @@ async function sendMessage(req, res) {
   }
 }
 
+/**
+ * PUT /api/conversations/:idConversation/read
+ * Marque la conversation comme lue pour l'utilisateur connecté.
+ */
 async function markAsRead(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);
@@ -68,6 +83,10 @@ function parseIdMessage(raw) {
   return idMessage;
 }
 
+/**
+ * PUT /api/conversations/:idConversation/messages/:idMessage   corps : { contenu }
+ * Modifie son propre message ; répond avec le message mis à jour.
+ */
 async function editMessage(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);
@@ -81,6 +100,11 @@ async function editMessage(req, res) {
   }
 }
 
+/**
+ * DELETE /api/conversations/:idConversation/messages/:idMessage
+ * Supprime un message (auteur, ou chef du groupe) ; répond avec le message
+ * marqué « supprimé ».
+ */
 async function deleteMessage(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);
@@ -93,6 +117,10 @@ async function deleteMessage(req, res) {
   }
 }
 
+/**
+ * PUT /api/conversations/:idConversation/messages/:idMessage/reaction   corps : { emoji }
+ * Pose, change ou retire (même emoji) sa réaction ; répond avec le message à jour.
+ */
 async function reagirMessage(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);
@@ -106,6 +134,10 @@ async function reagirMessage(req, res) {
   }
 }
 
+/**
+ * DELETE /api/conversations/:idConversation/messages/:idMessage/reaction
+ * Retire sa réaction ; répond avec le message à jour.
+ */
 async function retirerReaction(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);

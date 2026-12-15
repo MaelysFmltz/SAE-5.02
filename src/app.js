@@ -133,6 +133,10 @@ app.get('/super-admin', authMiddleware, superAdminMiddleware, (req, res) => {
 });
 
 // Messagerie
+/**
+ * Page /messages : liste des conversations de l'utilisateur connecté
+ * (views/messages.ejs). En cas d'erreur, affiche une liste vide plutôt qu'une page d'erreur.
+ */
 app.get('/messages', authMiddleware, async (req, res) => {
   try {
     const conversations = await conversationService.getMyConversations(req.user.idUser);
@@ -151,6 +155,13 @@ app.get('/messages', authMiddleware, async (req, res) => {
   }
 });
 
+/**
+ * Page d'une conversation (views/conversation.ejs).
+ * Charge les messages (ce qui vérifie que l'utilisateur est membre), marque la
+ * conversation comme lue, puis transmet à la vue le titre, les membres et le statut
+ * de chef. Le JS de la page (public/js/messages.js) prend ensuite le relais.
+ * Identifiant invalide, non-membre ou erreur : retour à /messages.
+ */
 app.get('/messages/:idConversation', authMiddleware, async (req, res) => {
   try {
     const idConversation = Number(req.params.idConversation);

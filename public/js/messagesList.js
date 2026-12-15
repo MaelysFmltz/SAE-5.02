@@ -1,6 +1,7 @@
 /**
  * Logique front-end de la liste des conversations (views/messages.ejs) :
- * création d'une conversation de groupe.
+ * création d'une conversation de groupe (bouton « Nouveau groupe »).
+ * La liste elle-même est générée côté serveur par la vue.
  */
 (function () {
   'use strict';
@@ -40,6 +41,11 @@
     ouvrirCreationGroupe(amis);
   });
 
+  /**
+   * Ouvre la fenêtre « Nouveau groupe » : nom (optionnel) + cases à cocher des amis.
+   * Il faut en cocher au moins 2. En cas de succès, on ouvre directement la
+   * conversation créée (/messages/:id).
+   */
   function ouvrirCreationGroupe(amis) {
     const overlay = document.createElement('div');
     overlay.className = 'add-participant-overlay';

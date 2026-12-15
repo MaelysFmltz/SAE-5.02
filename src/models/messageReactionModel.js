@@ -6,6 +6,11 @@
 
 const db = require('../config/database');
 
+/**
+ * Renvoie la réaction d'un utilisateur sur un message ({ idMessage, idUser, emoji }),
+ * ou undefined s'il n'a pas réagi. Sert à savoir si un clic doit ajouter,
+ * remplacer ou retirer la réaction (voir messageService.reagirMessage).
+ */
 function getReaction(idMessage, idUser) {
   return db.prepare(
     'SELECT idMessage, idUser, emoji FROM MessageReaction WHERE idMessage = ? AND idUser = ?'
@@ -24,6 +29,9 @@ function setReaction(idMessage, idUser, emoji) {
   `).run(idMessage, idUser, emoji);
 }
 
+/**
+ * Retire la réaction d'un utilisateur sur un message (ne fait rien s'il n'en avait pas).
+ */
 function removeReaction(idMessage, idUser) {
   return db.prepare(
     'DELETE FROM MessageReaction WHERE idMessage = ? AND idUser = ?'
@@ -52,6 +60,11 @@ function getReactionsForConversation(idConversation, apresIdMessage = 0) {
   `).all(idConversation, apresIdMessage);
 }
 
+/**
+ * Toutes les réactions d'UN message (avec le pseudo de leur auteur), de la plus
+ * ancienne à la plus récente. Utilisé pour renvoyer un message à jour après une
+ * modification, une suppression ou une réaction.
+ */
 function getReactionsForMessage(idMessage) {
   return db.prepare(`
     SELECT r.idMessage, r.idUser, r.emoji, u.pseudo

@@ -1,7 +1,9 @@
 /**
- * Authentification des routes Message
- * Définit les endpoints liés aux messages d'une conversation
- * (lecture, envoi, marquage en lu).
+ * Routes Message
+ * Définit les endpoints /api/conversations/:idConversation/... liés aux messages :
+ * lecture, envoi, marquage en lu, modification, suppression et réactions (emoji).
+ * Toutes les routes nécessitent d'être authentifié (authMiddleware).
+ * Les droits (membre, auteur, chef du groupe) sont vérifiés dans messageService.
  */
 const express = require('express');
 const router = express.Router();

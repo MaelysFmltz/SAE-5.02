@@ -119,6 +119,10 @@
   </div>
 
   <script>
+    /**
+     * En-têtes JSON des requêtes de signalement. Ajoute le jeton du localStorage
+     * s'il existe (l'authentification passe normalement par le cookie « token »).
+     */
     function getAuthHeaders() {
       const headers = { 
         'Content-Type': 'application/json',
@@ -131,6 +135,10 @@
       return headers;
     }
 
+    /**
+     * Ouvre la fenêtre de signalement pour un contenu (ici surtout un « message »).
+     * Appelée par le bouton drapeau des bulles (public/js/messages.js).
+     */
     function ouvrirSignalement(typeContenu, idContenu) {
       document.getElementById('report-type-contenu').value = typeContenu;
       document.getElementById('report-id-contenu').value = idContenu;
@@ -139,11 +147,19 @@
       document.getElementById('report-modal').classList.add('open');
     }
 
+    /**
+     * Ferme la fenêtre de signalement. Si on clique, ne ferme que lorsque le clic
+     * est sur le fond (pas à l'intérieur de la fenêtre). Échap la ferme aussi.
+     */
     function fermerSignalement(event) {
       if (event && event.target !== event.currentTarget) return;
       document.getElementById('report-modal').classList.remove('open');
     }
 
+    /**
+     * Envoie le signalement (type, id, motif, description) à l'équipe de modération.
+     * Essaie /api/reports, puis /api/signalements si la première route n'existe pas.
+     */
     async function envoyerSignalement() {
       const typeContenu = document.getElementById('report-type-contenu').value;
       const idContenu = parseInt(document.getElementById('report-id-contenu').value, 10);

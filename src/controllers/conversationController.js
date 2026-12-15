@@ -2,6 +2,7 @@
  * Controller Conversation
  * Reçoit les requêtes HTTP liées aux conversations, délègue à
  * conversationService, et renvoie le code de statut approprié.
+ * Les erreurs (err.status) sont converties en réponse par repondreErreur.
  */
 
 const { repondreErreur } = require('../utils/httpErrors');
@@ -22,6 +23,10 @@ function parseIdConversation(raw) {
   return idConversation;
 }
 
+/**
+ * GET /api/conversations
+ * Liste des conversations de l'utilisateur connecté.
+ */
 async function getMyConversations(req, res) {
   try {
     const conversations = await conversationService.getMyConversations(req.user.idUser);
@@ -31,6 +36,11 @@ async function getMyConversations(req, res) {
   }
 }
 
+/**
+ * POST /api/conversations/direct   corps : { idUserDestinataire }
+ * Ouvre une conversation privée (ou réutilise celle qui existe déjà) ;
+ * répond 201 avec { idConversation }.
+ */
 async function createDirect(req, res) {
   try {
     const { idUserDestinataire } = req.body;
@@ -44,6 +54,11 @@ async function createDirect(req, res) {
   }
 }
 
+/**
+ * POST /api/conversations/group   corps : { membres: [idUser...], titreGroupe? }
+ * Crée un groupe dont l'utilisateur connecté devient le chef ;
+ * répond 201 avec { idConversation }.
+ */
 async function createGroup(req, res) {
   try {
     const { membres, titreGroupe } = req.body;
@@ -58,6 +73,10 @@ async function createGroup(req, res) {
   }
 }
 
+/**
+ * GET /api/conversations/:idConversation/members
+ * Renvoie { membres } (réservé aux membres de la conversation).
+ */
 async function getMembers(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);
@@ -68,6 +87,10 @@ async function getMembers(req, res) {
   }
 }
 
+/**
+ * POST /api/conversations/:idConversation/members   corps : { idUsers: [...] }
+ * Ajoute des participants au groupe (chef uniquement) ; renvoie { membres }.
+ */
 async function addParticipants(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);
@@ -85,6 +108,10 @@ async function addParticipants(req, res) {
   }
 }
 
+/**
+ * DELETE /api/conversations/:idConversation/members/:idUser
+ * Retire un membre du groupe (chef uniquement) ; renvoie { membres }.
+ */
 async function removeParticipant(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);
@@ -102,6 +129,10 @@ async function removeParticipant(req, res) {
   }
 }
 
+/**
+ * PUT /api/conversations/:idConversation   corps : { titreGroupe }
+ * Renomme le groupe (chef uniquement) ; renvoie { titreGroupe } nettoyé.
+ */
 async function renameGroup(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);
@@ -119,6 +150,12 @@ async function renameGroup(req, res) {
   }
 }
 
+/**
+ * DELETE /api/conversations/:idConversation
+ * Groupe : le chef le supprime pour tout le monde.
+ * Conversation directe : retirée de la liste de l'utilisateur seulement.
+ * Le champ « resultat » ('supprimee' ou 'masquee') indique ce qui a été fait.
+ */
 async function deleteConversation(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);
@@ -134,6 +171,11 @@ async function deleteConversation(req, res) {
   }
 }
 
+/**
+ * POST /api/conversations/:idConversation/masquer
+ * Retire la conversation de sa propre liste et efface l'historique pour soi seul
+ * (les autres membres ne voient aucun changement).
+ */
 async function masquerConversation(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);
@@ -144,6 +186,10 @@ async function masquerConversation(req, res) {
   }
 }
 
+/**
+ * POST /api/conversations/:idConversation/leave
+ * Quitter un groupe (impossible pour le chef, qui doit le supprimer).
+ */
 async function leaveGroup(req, res) {
   try {
     const idConversation = parseIdConversation(req.params.idConversation);

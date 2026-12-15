@@ -15,6 +15,10 @@ const TITRE_GROUPE_MAX_LENGTH = 100;
 const MAX_MEMBRES_GROUPE = 50;
 const TITRE_GROUPE_DEFAUT = 'Nouveau groupe';
 
+/**
+ * Crée une erreur portant un code HTTP (err.status). Le contrôleur la transmet
+ * à repondreErreur, qui renvoie ce code et le message au client.
+ */
 function httpError(message, status) {
   const err = new Error(message);
   err.status = status;
@@ -66,6 +70,10 @@ const executeCreateDirectTransaction = db.transaction((idUserA, idUserB) => {
   return idConversation;
 });
 
+/**
+ * Transaction atomique de création d'un groupe : la conversation, ses membres et
+ * le marquage du créateur (chef du groupe) sont enregistrés ensemble, ou pas du tout.
+ */
 const executeCreateGroupTransaction = db.transaction((titreGroupe, idUsers, idCreateur) => {
   const idConversation = conversationModel.createConversation(titreGroupe);
   conversationMemberModel.addMembers(idConversation, idUsers);
@@ -148,6 +156,11 @@ async function createGroupConversation(idUserCourant, membres, titreGroupe) {
   return executeCreateGroupTransaction(titreNettoye, idUsers, idUserCourant);
 }
 
+/**
+ * Liste des conversations de idUser pour la page /messages (sans celles qu'il a
+ * retirées de sa liste). Chaque élément contient notamment le titre du groupe ou
+ * le pseudo de l'autre personne, le dernier message et l'indicateur de non-lu.
+ */
 async function getMyConversations(idUser) {
   return conversationModel.getConversationsForUser(idUser);
 }
@@ -197,11 +210,22 @@ function ensureConversationDeGroupe(idConversation) {
   return conversation;
 }
 
+/**
+ * Liste des membres d'une conversation (pseudo, estCreateur...).
+ * Réservé aux membres de la conversation (403 sinon).
+ */
 function getConversationMembers(idConversation, idUserCourant) {
   ensureIsMember(idConversation, idUserCourant);
   return conversationModel.getMembers(idConversation);
 }
 
+/**
+ * Ajoute des participants à un groupe.
+ * Conditions : être membre ET chef du groupe, la conversation doit être un groupe,
+ * les utilisateurs doivent exister. Les doublons et les personnes déjà membres sont
+ * ignorés ; s'il ne reste personne à ajouter, erreur 400.
+ * Renvoie la nouvelle liste des membres.
+ */
 async function addParticipants(idConversation, idUserCourant, idUsers) {
   ensureIsMember(idConversation, idUserCourant);
   ensureConversationDeGroupe(idConversation);
@@ -229,6 +253,11 @@ async function addParticipants(idConversation, idUserCourant, idUsers) {
   return conversationModel.getMembers(idConversation);
 }
 
+/**
+ * Retire un membre d'un groupe (action du chef uniquement).
+ * Le chef ne peut pas se retirer lui-même : il doit supprimer le groupe.
+ * Renvoie la nouvelle liste des membres.
+ */
 async function removeParticipant(idConversation, idUserCourant, idUserARetirer) {
   ensureIsMember(idConversation, idUserCourant);
   ensureConversationDeGroupe(idConversation);
@@ -249,6 +278,11 @@ async function removeParticipant(idConversation, idUserCourant, idUserARetirer) 
   return conversationModel.getMembers(idConversation);
 }
 
+/**
+ * Renomme un groupe (action du chef uniquement).
+ * Le titre est nettoyé (sanitizeText), ne doit pas être vide et ne doit pas dépasser
+ * TITRE_GROUPE_MAX_LENGTH caractères. Renvoie le titre enregistré.
+ */
 async function renameGroup(idConversation, idUserCourant, nouveauTitre) {
   ensureIsMember(idConversation, idUserCourant);
   ensureConversationDeGroupe(idConversation);
@@ -314,6 +348,11 @@ async function masquerConversation(idConversation, idUserCourant) {
   conversationMemberModel.masquerPourMembre(idConversation, idUserCourant);
 }
 
+/**
+ * Fait quitter un groupe à l'utilisateur courant.
+ * Le chef ne peut pas quitter son groupe (400) : il doit le supprimer.
+ * Ne s'applique pas aux conversations directes (voir masquerConversation).
+ */
 async function leaveGroup(idConversation, idUserCourant) {
   ensureIsMember(idConversation, idUserCourant);
   ensureConversationDeGroupe(idConversation);

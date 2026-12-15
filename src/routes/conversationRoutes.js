@@ -1,7 +1,10 @@
 /**
  * Routes Conversation
- * Définit les endpoints /conversations (liste, création directe, création de groupe).
- * Toutes les routes nécessitent d'être authentifié.
+ * Définit les endpoints /api/conversations : liste, création d'une conversation
+ * directe ou d'un groupe, gestion des membres (chef du groupe), renommage,
+ * départ d'un groupe, retrait de sa liste (masquer) et suppression.
+ * Toutes les routes nécessitent d'être authentifié (authMiddleware).
+ * Les droits (membre, chef du groupe) sont vérifiés dans conversationService.
  */
 
 const express = require('express');

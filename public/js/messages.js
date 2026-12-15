@@ -1,7 +1,12 @@
 /**
  * Logique front-end de la page de conversation (views/conversation.ejs) :
- * envoi d'un message, réception (polling), marquage en lu, ajout de
- * participants à une conversation de groupe et signalement.
+ * envoi d'un message, réception des nouveaux messages par polling (toutes les 3 s),
+ * marquage en lu, modification / suppression de ses messages, réactions emoji,
+ * suppression de la conversation de sa liste, gestion d'un groupe (membres,
+ * ajout, renommage, départ, suppression) et signalement.
+ * Les données de départ (id de la conversation, groupe ou non, utilisateur,
+ * chef ou non) sont lues dans les attributs data-* de la balise <script>.
+ * Tout texte venant des utilisateurs est inséré avec textContent (pas d'XSS).
  */
 (function () {
   'use strict';
@@ -24,6 +29,9 @@
   // Doit correspondre à EMOJIS_AUTORISES côté serveur (messageService)
   const EMOJIS_REACTION = ['❤️', '😂', '😮', '😢', '😡', '👍'];
 
+  /**
+   * Formate une date d'envoi en heure courte « HH:MM » (format français).
+   */
   function formatHeure(dateEnvoi) {
     return new Date(dateEnvoi).toLocaleTimeString('fr-FR', {
       hour: '2-digit',
@@ -31,6 +39,9 @@
     });
   }
 
+  /**
+   * Fait défiler la zone de discussion tout en bas (dernier message visible).
+   */
   function scrollToBottom() {
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
@@ -44,6 +55,11 @@
     flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>'
   };
 
+  /**
+   * Crée un petit bouton d'action contenant une icône de ICONES_SVG
+   * (nomIcone : 'edit', 'trash', 'check', 'cross', 'smile' ou 'flag').
+   * innerHTML ne reçoit ici que nos propres SVG, jamais du texte utilisateur.
+   */
   function creerBoutonIcone(nomIcone, titre) {
     const bouton = document.createElement('button');
     bouton.type = 'button';
@@ -53,6 +69,10 @@
     return bouton;
   }
 
+  /**
+   * Renvoie une Map idMessage -> élément de bulle, pour toutes les bulles déjà à
+   * l'écran. Le polling s'en sert pour savoir quels messages sont nouveaux.
+   */
   function bullesAffichees() {
     const map = new Map();
     chatMessages.querySelectorAll('.bubble[data-id]').forEach((el) => {
@@ -74,6 +94,10 @@
     ]);
   }
 
+  /**
+   * Envoie au serveur la réaction choisie sur un message, puis redessine la bulle
+   * avec la réponse. Re-cliquer le même emoji retire la réaction (géré côté serveur).
+   */
   async function envoyerReaction(message, emoji) {
     try {
       const res = await fetch(
@@ -100,6 +124,10 @@
     }
   }
 
+  /**
+   * Construit la ligne de pastilles « emoji + nombre » sous un message.
+   * Le survol d'une pastille liste les pseudos ; un clic ajoute ou retire sa réaction.
+   */
   function creerLigneReactions(message) {
     const ligne = document.createElement('div');
     ligne.className = 'bubble-reactions';
@@ -121,6 +149,11 @@
     return ligne;
   }
 
+  /**
+   * Ouvre (ou ferme, si déjà ouvert) le petit menu des emojis sous une bulle.
+   * Un seul menu est ouvert à la fois. Tant qu'il est ouvert, la bulle porte la
+   * classe « picking » et le polling ne la redessine pas.
+   */
   function ouvrirSelecteurReaction(bulle, message) {
     const existant = bulle.querySelector('.reaction-picker');
     if (existant) {
@@ -159,6 +192,14 @@
     bulle.appendChild(selecteur);
   }
 
+  /**
+   * Construit l'élément HTML complet d'un message (une « bulle »).
+   * - message supprimé : texte « Ce message a été supprimé » + heure, sans actions ;
+   * - sinon : texte (via textContent, donc sans risque XSS), réactions, heure
+   *   (+ « modifié »), puis boutons : réagir, modifier (auteur), supprimer (auteur
+   *   ou chef du groupe) et signaler (messages des autres).
+   * data-signature mémorise ce qui est affiché, pour éviter des redessins inutiles.
+   */
   function creerBulle(message) {
     const bulle = document.createElement('div');
     const estAMoi = message.idUser === idUserCourant;
@@ -231,6 +272,11 @@
     return bulle;
   }
 
+  /**
+   * Passe une bulle en mode édition : le texte est remplacé par un champ prérempli
+   * et des boutons Valider / Annuler. Entrée valide, Échap annule.
+   * Pendant l'édition (classe « editing »), le polling ne touche pas à la bulle.
+   */
   function activerEditionMessage(bulle, message) {
     if (bulle.classList.contains('editing')) {
       return;
@@ -273,6 +319,10 @@
     });
   }
 
+  /**
+   * Envoie le nouveau texte d'un message au serveur (PUT), puis remplace la bulle
+   * en édition par la version renvoyée. En cas d'erreur, la bulle reste en édition.
+   */
   async function validerEditionMessage(bulle, message, input, btnValider) {
     const nouveauContenu = input.value.trim();
 
@@ -306,6 +356,10 @@
     }
   }
 
+  /**
+   * Après confirmation, supprime un message (DELETE) et remplace sa bulle par la
+   * version « Ce message a été supprimé » renvoyée par le serveur.
+   */
   async function supprimerMessage(message, bulle) {
     if (!confirm('Supprimer ce message ?')) {
       return;
@@ -330,6 +384,14 @@
     }
   }
 
+  /**
+   * Polling, appelé toutes les POLL_INTERVAL_MS (3 s) : récupère tous les messages
+   * et met l'écran à jour.
+   * - nouveau message : ajouté en bas, puis on défile et on marque comme lu ;
+   * - message déjà affiché : redessiné seulement si sa signature a changé (texte
+   *   modifié, suppression, réactions) et s'il n'est pas en cours d'édition ou de réaction.
+   * Les erreurs réseau sont ignorées : on réessaie au tour suivant.
+   */
   async function chargerNouveauxMessages() {
     let messages;
 
@@ -470,6 +532,10 @@
     });
   }
 
+  /**
+   * Crée et affiche une fenêtre modale vide (fond + panneau) ;
+   * renvoie { overlay, panel } pour la remplir.
+   */
   function creerOverlay() {
     const overlay = document.createElement('div');
     overlay.className = 'add-participant-overlay';
@@ -483,6 +549,13 @@
     return { overlay, panel };
   }
 
+  /**
+   * Ouvre la fenêtre « Membres du groupe » (bouton en haut d'une conversation de groupe).
+   * Pour tout le monde : liste des membres (👑 = chef), « Supprimer de ma liste », « Fermer ».
+   * Pour le chef en plus : retirer un membre, ajouter des amis, renommer, supprimer
+   * le groupe. Pour les autres membres : « Quitter le groupe ».
+   * Les droits sont revérifiés côté serveur : cacher un bouton ne suffit pas à protéger.
+   */
   async function ouvrirGestionGroupe(membres) {
     const estCreateurCourant = membres.some(
       (m) => m.idUser === idUserCourant && !!m.estCreateur
@@ -665,6 +738,11 @@
     panel.appendChild(actions);
   }
 
+  /**
+   * Ajoute à la fenêtre du groupe la section « Ajouter des amis » (chef uniquement) :
+   * cases à cocher pour les amis qui ne sont pas encore membres, puis envoi de la
+   * sélection au serveur et rechargement de la page.
+   */
   async function ajouterSectionAjoutParticipants(panel, membresActuels) {
     const sousTitre = document.createElement('h3');
     sousTitre.textContent = 'Ajouter des amis';
@@ -755,6 +833,10 @@
     panel.appendChild(btnAjouter);
   }
 
+  /**
+   * Ajoute à la fenêtre du groupe la section « Renommer le groupe » (chef uniquement).
+   * Après succès, met à jour le titre affiché dans l'en-tête et l'onglet du navigateur.
+   */
   function ajouterSectionRenommage(panel, overlay) {
     const sousTitre = document.createElement('h3');
     sousTitre.textContent = 'Renommer le groupe';
