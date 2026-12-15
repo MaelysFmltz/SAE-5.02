@@ -1402,8 +1402,11 @@
               {
                 method: 'POST',
 
+                // X-Requested-With : sans lui, le serveur répond par une
+                // redirection 302 vers la page HTML au lieu du JSON attendu.
                 headers: {
-                  'Content-Type': 'application/json'
+                  'Content-Type': 'application/json',
+                  'X-Requested-With': 'XMLHttpRequest'
                 },
 
                 credentials: 'same-origin',
