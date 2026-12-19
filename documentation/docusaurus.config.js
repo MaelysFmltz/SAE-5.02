@@ -19,6 +19,12 @@ const config = {
 
   onBrokenLinks: 'ignore', // Évite de bloquer sur les liens générés par typedoc
 
+  // Les pages générées par TypeDoc (.md) sont lues en Markdown simple et non en MDX :
+  // sinon un commentaire contenant « < » ou « { » est pris pour du JSX et casse le build.
+  markdown: {
+    format: 'detect',
+  },
+
   i18n: {
     defaultLocale: 'fr',
     locales: ['fr'],
