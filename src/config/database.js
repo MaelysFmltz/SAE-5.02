@@ -1,8 +1,22 @@
+/**
+ * @file database.js
+ * @description Configuration, initialisation et connexion à la base de données SQLite via `better-sqlite3`.
+ * Gère le mode persistant sur disque, le mode en mémoire pour les tests unitaires (`:memory:`),
+ * l'activation des contraintes d'intégrité référentielle, l'exécution du schéma initial
+ * et les migrations (ajouts de colonnes/tables sans casser les bases existantes).
+ * @module config/database
+ */
+
 const Database = require('better-sqlite3');
 const fs = require('fs');
 const path = require('path');
 
-// 1. Détermination du chemin (in-memory pour les tests ou fichier local)
+/**
+ * Chemin absolu vers le fichier de base de données SQLite.
+ * Défini prioritairement par la variable d'environnement `DB_PATH` (utilisée pour `:memory:` lors des tests),
+ * sinon pointe par défaut vers `database/database.db`.
+ * @constant {string}
+ */
 const dbPath = process.env.DB_PATH || path.resolve(__dirname, '../../database/database.db');
 
 if (dbPath !== ':memory:') {
@@ -12,7 +26,11 @@ if (dbPath !== ':memory:') {
   }
 }
 
-// 2. Initialisation de l'instance SQLite
+/**
+ * Instance active de la base de données SQLite.
+ * Les clés étrangères (`foreign_keys`) sont activées systématiquement à l'ouverture.
+ * @type {import('better-sqlite3').Database}
+ */
 const db = new Database(dbPath);
 db.pragma('foreign_keys = ON');
 
@@ -191,4 +209,8 @@ db.exec(`
   )
 `);
 
+/**
+ * Exporte l'instance connectée de `better-sqlite3` prête pour les requêtes synchrones.
+ * @exports db
+ */
 module.exports = db;
