@@ -3,6 +3,8 @@
  * Logique métier pour la création et la consultation des conversations :
  * réutilisation d'une conversation à 2 déjà existante, création de groupe,
  * vérification d'appartenance à une conversation (utilisée par messageService).
+ *
+ * @module services/conversationService
  */
 
 const db = require('../config/database');
@@ -18,6 +20,10 @@ const TITRE_GROUPE_DEFAUT = 'Nouveau groupe';
 /**
  * Crée une erreur portant un code HTTP (err.status). Le contrôleur la transmet
  * à repondreErreur, qui renvoie ce code et le message au client.
+ *
+ * @param {string} message Message d'erreur renvoyé au client
+ * @param {number} status Code HTTP (400, 403, 404...)
+ * @returns {Error} L'erreur, avec err.status
  */
 function httpError(message, status) {
   const err = new Error(message);
@@ -28,6 +34,9 @@ function httpError(message, status) {
 /**
  * Convertit une valeur en identifiant utilisateur valide (entier positif),
  * ou lève une erreur explicite sinon.
+ *
+ * @param {*} valeur Valeur reçue du client
+ * @returns {number} L'identifiant (erreur 400 si invalide)
  */
 function toValidUserId(valeur) {
   const id = Number(valeur);
@@ -41,6 +50,9 @@ function toValidUserId(valeur) {
 
 /**
  * Vérifie qu'un utilisateur existe bien en base, lève une erreur sinon.
+ *
+ * @param {number} idUser Utilisateur à vérifier
+ * @returns {void}
  */
 function ensureUserExists(idUser) {
   if (!userModel.findById(idUser)) {
@@ -50,6 +62,10 @@ function ensureUserExists(idUser) {
 
 /**
  * Vérifie si deux utilisateurs se sont bloqués mutuellement.
+ *
+ * @param {number} idUser1 Premier utilisateur
+ * @param {number} idUser2 Second utilisateur
+ * @returns {boolean} true si l'un a bloqué l'autre
  */
 function sontBloques(idUser1, idUser2) {
   if (!idUser1 || !idUser2) return false;
@@ -73,6 +89,11 @@ const executeCreateDirectTransaction = db.transaction((idUserA, idUserB) => {
 /**
  * Transaction atomique de création d'un groupe : la conversation, ses membres et
  * le marquage du créateur (chef du groupe) sont enregistrés ensemble, ou pas du tout.
+ *
+ * @param {string} titreGroupe Titre du groupe (déjà nettoyé)
+ * @param {number[]} idUsers Tous les membres, chef compris
+ * @param {number} idCreateur Le chef du groupe
+ * @returns {number} L'identifiant du groupe créé
  */
 const executeCreateGroupTransaction = db.transaction((titreGroupe, idUsers, idCreateur) => {
   const idConversation = conversationModel.createConversation(titreGroupe);
@@ -84,6 +105,10 @@ const executeCreateGroupTransaction = db.transaction((titreGroupe, idUsers, idCr
 /**
  * Crée une conversation privée entre 2 utilisateurs, ou réutilise celle
  * qui existe déjà entre eux s'il y en a une
+ *
+ * @param {number} idUserCourant Identifiant de l'utilisateur connecté
+ * @param {number|string} idUserDestinataire L'autre personne
+ * @returns {Promise<number>} L'identifiant de la conversation (nouvelle ou existante)
  */
 async function createDirectConversation(idUserCourant, idUserDestinataire) {
   if (idUserDestinataire === undefined || idUserDestinataire === null) {
@@ -119,6 +144,11 @@ async function createDirectConversation(idUserCourant, idUserDestinataire) {
 /**
  * Crée une conversation de groupe. idUserCourant est automatiquement ajouté
  * s'il n'est pas déjà dans la liste des membres
+ *
+ * @param {number} idUserCourant Identifiant de l'utilisateur connecté
+ * @param {Array<number|string>} membres Les autres membres (au moins 2)
+ * @param {string} [titreGroupe] Titre (« Nouveau groupe » par défaut)
+ * @returns {Promise<number>} L'identifiant du groupe créé
  */
 async function createGroupConversation(idUserCourant, membres, titreGroupe) {
   if (!Array.isArray(membres) || membres.length < 2) {
@@ -160,6 +190,9 @@ async function createGroupConversation(idUserCourant, membres, titreGroupe) {
  * Liste des conversations de idUser pour la page /messages (sans celles qu'il a
  * retirées de sa liste). Chaque élément contient notamment le titre du groupe ou
  * le pseudo de l'autre personne, le dernier message et l'indicateur de non-lu.
+ *
+ * @param {number} idUser Identifiant de l'utilisateur connecté
+ * @returns {Promise<Object[]>} Les conversations de l'utilisateur
  */
 async function getMyConversations(idUser) {
   return conversationModel.getConversationsForUser(idUser);
@@ -168,6 +201,10 @@ async function getMyConversations(idUser) {
 /**
  * Conversation vue par un membre, même s'il l'a retirée de sa liste
  * (utile pour afficher son titre quand il la rouvre).
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur connecté
+ * @returns {Promise<Object|null>} La conversation, ou null
  */
 async function getConversationPourMembre(idConversation, idUser) {
   ensureIsMember(idConversation, idUser);
@@ -177,6 +214,10 @@ async function getConversationPourMembre(idConversation, idUser) {
 
 /**
  * Vérifie qu'un utilisateur a le droit d'agir dans une conversation.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur connecté
+ * @returns {void}
  */
 function ensureIsMember(idConversation, idUser) {
   if (!conversationModel.isMember(idConversation, idUser)) {
@@ -186,6 +227,10 @@ function ensureIsMember(idConversation, idUser) {
 
 /**
  * Vérifie qu'un utilisateur est bien le créateur/chef d'une conversation.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur connecté
+ * @returns {void}
  */
 function ensureEstCreateur(idConversation, idUser) {
   if (!conversationModel.isCreateur(idConversation, idUser)) {
@@ -195,6 +240,9 @@ function ensureEstCreateur(idConversation, idUser) {
 
 /**
  * Vérifie qu'une conversation existe et est bien une conversation de groupe.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @returns {Object} La conversation (404 ou 400 sinon)
  */
 function ensureConversationDeGroupe(idConversation) {
   const conversation = conversationModel.getConversationById(idConversation);
@@ -213,6 +261,10 @@ function ensureConversationDeGroupe(idConversation) {
 /**
  * Liste des membres d'une conversation (pseudo, estCreateur...).
  * Réservé aux membres de la conversation (403 sinon).
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUserCourant Identifiant de l'utilisateur connecté
+ * @returns {Object[]} Les membres { idUser, pseudo, estCreateur }
  */
 function getConversationMembers(idConversation, idUserCourant) {
   ensureIsMember(idConversation, idUserCourant);
@@ -225,6 +277,11 @@ function getConversationMembers(idConversation, idUserCourant) {
  * les utilisateurs doivent exister. Les doublons et les personnes déjà membres sont
  * ignorés ; s'il ne reste personne à ajouter, erreur 400.
  * Renvoie la nouvelle liste des membres.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUserCourant Identifiant de l'utilisateur connecté
+ * @param {Array<number|string>} idUsers Utilisateurs à ajouter
+ * @returns {Promise<Object[]>} La nouvelle liste des membres
  */
 async function addParticipants(idConversation, idUserCourant, idUsers) {
   ensureIsMember(idConversation, idUserCourant);
@@ -257,6 +314,11 @@ async function addParticipants(idConversation, idUserCourant, idUsers) {
  * Retire un membre d'un groupe (action du chef uniquement).
  * Le chef ne peut pas se retirer lui-même : il doit supprimer le groupe.
  * Renvoie la nouvelle liste des membres.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUserCourant Identifiant de l'utilisateur connecté
+ * @param {number} idUserARetirer Membre à retirer
+ * @returns {Promise<Object[]>} La nouvelle liste des membres
  */
 async function removeParticipant(idConversation, idUserCourant, idUserARetirer) {
   ensureIsMember(idConversation, idUserCourant);
@@ -282,6 +344,11 @@ async function removeParticipant(idConversation, idUserCourant, idUserARetirer) 
  * Renomme un groupe (action du chef uniquement).
  * Le titre est nettoyé (sanitizeText), ne doit pas être vide et ne doit pas dépasser
  * TITRE_GROUPE_MAX_LENGTH caractères. Renvoie le titre enregistré.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUserCourant Identifiant de l'utilisateur connecté
+ * @param {string} nouveauTitre Titre demandé
+ * @returns {Promise<string>} Le titre enregistré (nettoyé)
  */
 async function renameGroup(idConversation, idUserCourant, nouveauTitre) {
   ensureIsMember(idConversation, idUserCourant);
@@ -313,6 +380,10 @@ async function renameGroup(idConversation, idUserCourant, nouveauTitre) {
  * - Conversation directe : supprimée de la liste de l'utilisateur seulement
  *   (l'autre personne garde son historique) — voir masquerConversation.
  * Retourne 'supprimee' ou 'masquee' selon ce qui a été fait.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUserCourant Identifiant de l'utilisateur connecté
+ * @returns {Promise<'supprimee'|'masquee'>} Ce qui a été fait
  */
 async function deleteConversation(idConversation, idUserCourant) {
   ensureIsMember(idConversation, idUserCourant);
@@ -337,6 +408,10 @@ async function deleteConversation(idConversation, idUserCourant) {
  * Retire une conversation (directe ou groupe) de SA propre liste et efface son
  * historique pour soi seul. Les autres membres ne voient aucun changement ;
  * la conversation réapparaît (vide de l'ancien historique) au prochain message.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUserCourant Identifiant de l'utilisateur connecté
+ * @returns {Promise<void>}
  */
 async function masquerConversation(idConversation, idUserCourant) {
   ensureIsMember(idConversation, idUserCourant);
@@ -352,6 +427,10 @@ async function masquerConversation(idConversation, idUserCourant) {
  * Fait quitter un groupe à l'utilisateur courant.
  * Le chef ne peut pas quitter son groupe (400) : il doit le supprimer.
  * Ne s'applique pas aux conversations directes (voir masquerConversation).
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUserCourant Identifiant de l'utilisateur connecté
+ * @returns {Promise<void>}
  */
 async function leaveGroup(idConversation, idUserCourant) {
   ensureIsMember(idConversation, idUserCourant);

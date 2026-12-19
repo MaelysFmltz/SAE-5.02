@@ -2,12 +2,18 @@
  * Modèle ConversationMembre
  * Accès direct à la base pour la table de liaison ConversationMembre :
  * ajout d'un ou plusieurs membres à une conversation existante.
+ *
+ * @module models/conversationMemberModel
  */
 
 const db = require('../config/database');
 
 /**
  * Ajoute un membre à une conversation
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Utilisateur à ajouter
+ * @returns {Object} Résultat better-sqlite3
  */
 function addMember(idConversation, idUser) {
   return db.prepare(
@@ -17,6 +23,10 @@ function addMember(idConversation, idUser) {
 
 /**
  * Ajoute plusieurs membres d'un coup (utilisé à la création d'un groupe)
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number[]} idUsers Utilisateurs à ajouter
+ * @returns {void}
  */
 function addMembers(idConversation, idUsers) {
   const stmt = db.prepare(
@@ -29,6 +39,10 @@ function addMembers(idConversation, idUsers) {
 
 /**
  * Marque un membre comme créateur/chef de la conversation de groupe
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Futur chef du groupe
+ * @returns {Object} Résultat better-sqlite3
  */
 function setCreateur(idConversation, idUser) {
   return db.prepare(
@@ -38,6 +52,10 @@ function setCreateur(idConversation, idUser) {
 
 /**
  * Retire un membre d'une conversation
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Utilisateur à retirer
+ * @returns {Object} Résultat better-sqlite3
  */
 function removeMember(idConversation, idUser) {
   return db.prepare(
@@ -48,6 +66,10 @@ function removeMember(idConversation, idUser) {
 /**
  * Avance le "marque-page" de lecture d'UN membre : tous les messages actuels de la
  * conversation sont considérés comme lus pour lui seul, pas pour les autres membres.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Membre qui a lu
+ * @returns {Object} Résultat better-sqlite3
  */
 function markAsReadForMember(idConversation, idUser) {
   return db.prepare(
@@ -61,6 +83,10 @@ function markAsReadForMember(idConversation, idUser) {
 /**
  * Retire la conversation de la liste d'UN membre et efface son historique pour lui seul :
  * les messages actuels ne lui seront plus jamais renvoyés, et ils sont considérés comme lus.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Membre qui retire la conversation de sa liste
+ * @returns {Object} Résultat better-sqlite3
  */
 function masquerPourMembre(idConversation, idUser) {
   return db.prepare(
@@ -76,6 +102,10 @@ function masquerPourMembre(idConversation, idUser) {
 
 /**
  * Fait réapparaître la conversation dans la liste d'un membre (historique effacé conservé).
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Membre concerné
+ * @returns {Object} Résultat better-sqlite3
  */
 function afficherPourMembre(idConversation, idUser) {
   return db.prepare(
@@ -85,6 +115,9 @@ function afficherPourMembre(idConversation, idUser) {
 
 /**
  * Un nouveau message fait réapparaître la conversation chez tous ses membres.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @returns {Object} Résultat better-sqlite3
  */
 function afficherPourTous(idConversation) {
   return db.prepare(
@@ -94,6 +127,10 @@ function afficherPourTous(idConversation) {
 
 /**
  * Identifiant du dernier message effacé par ce membre (0 si aucun).
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Membre concerné
+ * @returns {number} Id du dernier message effacé, 0 si aucun
  */
 function getIdMessageMasqueJusqua(idConversation, idUser) {
   const row = db.prepare(

@@ -2,4 +2,4 @@
 
 > `const` **export=**: `any`
 
-Defined in: [routes/friendshipRoutes.js:6](https://github.com/MaelysFmltz/SAE-5.02/blob/1a9d9db9e82a8caff7ee9346a611d8811fca7e5c/src/routes/friendshipRoutes.js#L6)
+Defined in: [routes/friendshipRoutes.js:6](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/routes/friendshipRoutes.js#L6)

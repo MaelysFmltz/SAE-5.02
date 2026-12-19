@@ -6,6 +6,8 @@
  * suppression « douce » et réactions emoji.
  * Chaque fonction lève une erreur avec un code HTTP (httpError) si l'action
  * est refusée ; le contrôleur la transforme en réponse JSON.
+ *
+ * @module services/messageService
  */
 const messageModel = require('../models/messageModel');
 const conversationModel = require('../models/conversationModel');
@@ -24,6 +26,10 @@ const EMOJIS_AUTORISES = ['❤️', '😂', '😮', '😢', '😡', '👍'];
 /**
  * Crée une erreur portant un code HTTP (err.status). Le contrôleur la transmet
  * à repondreErreur, qui renvoie ce code et le message au client.
+ *
+ * @param {string} message Message d'erreur renvoyé au client
+ * @param {number} status Code HTTP (400, 403, 404...)
+ * @returns {Error} L'erreur, avec err.status
  */
 function httpError(message, status) {
   const err = new Error(message);
@@ -33,6 +39,10 @@ function httpError(message, status) {
 
 /**
  * Vérifie si deux utilisateurs se sont bloqués.
+ *
+ * @param {number} idUser1 Premier utilisateur
+ * @param {number} idUser2 Second utilisateur
+ * @returns {boolean} true si l'un a bloqué l'autre
  */
 function sontBloques(idUser1, idUser2) {
   if (!idUser1 || !idUser2) return false;
@@ -48,6 +58,11 @@ function sontBloques(idUser1, idUser2) {
 /**
  * Récupère un message et vérifie qu'il appartient bien à la conversation
  * et qu'il n'a pas été effacé de l'historique de cet utilisateur.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idMessage Identifiant du message
+ * @param {number} [idUser] Utilisateur qui demande (pour l'historique effacé)
+ * @returns {Object} Le message (404 sinon)
  */
 function getMessageDeLaConversation(idConversation, idMessage, idUser) {
   const message = messageModel.getMessageById(idMessage);
@@ -65,6 +80,11 @@ function getMessageDeLaConversation(idConversation, idMessage, idUser) {
 
 /**
  * Dans une conversation directe, refuse toute interaction si l'un a bloqué l'autre.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur connecté
+ * @param {string} messageErreur Message de l'erreur 403 si blocage
+ * @returns {void}
  */
 function verifierBlocageConversationDirecte(idConversation, idUser, messageErreur) {
   const conversation = conversationModel.getConversationById(idConversation);
@@ -81,6 +101,10 @@ function verifierBlocageConversationDirecte(idConversation, idUser, messageErreu
 
 /**
  * Regroupe des lignes de réaction par emoji : [{ emoji, total, parMoi, pseudos }]
+ *
+ * @param {Object[]} lignes Lignes { idMessage, idUser, emoji, pseudo }
+ * @param {number} idUserCourant Utilisateur connecté (pour parMoi)
+ * @returns {Object[]} [{ emoji, total, parMoi, pseudos }] dans l'ordre de EMOJIS_AUTORISES
  */
 function regrouperReactions(lignes, idUserCourant) {
   const parEmoji = new Map();
@@ -103,6 +127,10 @@ function regrouperReactions(lignes, idUserCourant) {
 /**
  * Ajoute à un message la liste de ses réactions regroupées par emoji
  * (voir regrouperReactions). Un message supprimé n'a jamais de réactions.
+ *
+ * @param {Object} message Le message (peut être undefined)
+ * @param {number} idUserCourant Utilisateur connecté
+ * @returns {Object} Le message avec un champ reactions
  */
 function avecReactions(message, idUserCourant) {
   if (!message) return message;
@@ -114,6 +142,9 @@ function avecReactions(message, idUserCourant) {
  * Nettoie et valide le texte d'un message avant de l'enregistrer.
  * Renvoie le texte nettoyé (sanitizeText), ou lève une erreur 400 s'il n'est pas
  * une chaîne, s'il est vide après nettoyage, ou s'il dépasse CONTENU_MAX_LENGTH.
+ *
+ * @param {*} contenu Texte reçu du client
+ * @returns {string} Le texte nettoyé
  */
 function validerContenu(contenu) {
   if (typeof contenu !== 'string') {
@@ -139,6 +170,11 @@ function validerContenu(contenu) {
  * contenu valide (400). L'enregistrement et la réapparition de la conversation chez
  * ceux qui l'avaient masquée se font dans une même transaction.
  * Renvoie le message créé, avec une liste de réactions vide.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur connecté
+ * @param {string} contenu Texte du message
+ * @returns {Promise<Object>} Le message créé (reactions: [])
  */
 async function sendMessage(idConversation, idUser, contenu) {
   conversationService.ensureIsMember(idConversation, idUser);
@@ -165,6 +201,10 @@ async function sendMessage(idConversation, idUser, contenu) {
  * récent, chacun avec ses réactions regroupées. Les messages que ce membre a effacés
  * de son historique (idMessageMasqueJusqua) sont exclus.
  * Les réactions sont chargées en une seule requête puis réparties par message.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur connecté
+ * @returns {Promise<Object[]>} Les messages avec leurs réactions
  */
 async function getMessages(idConversation, idUser) {
   conversationService.ensureIsMember(idConversation, idUser);
@@ -190,6 +230,10 @@ async function getMessages(idConversation, idUser) {
  * Marque la conversation comme lue pour idUser : pose « lu » sur les messages des
  * autres (indicateur global) ET avance son marque-page personnel
  * (idDernierMessageLu), qui sert au compteur de messages non lus.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur connecté
+ * @returns {Promise<Object>} Résultat better-sqlite3 du marquage
  */
 async function markAsRead(idConversation, idUser) {
   conversationService.ensureIsMember(idConversation, idUser);
@@ -203,6 +247,12 @@ async function markAsRead(idConversation, idUser) {
  * Seul l'auteur peut modifier (403), et pas un message supprimé (400).
  * Le nouveau texte passe par la même validation qu'à l'envoi.
  * Renvoie le message mis à jour (date de modification remplie) avec ses réactions.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur connecté
+ * @param {number} idMessage Identifiant du message
+ * @param {string} contenu Nouveau texte
+ * @returns {Promise<Object>} Le message modifié avec ses réactions
  */
 async function editMessage(idConversation, idUser, idMessage, contenu) {
   conversationService.ensureIsMember(idConversation, idUser);
@@ -227,6 +277,11 @@ async function editMessage(idConversation, idUser, idMessage, contenu) {
  * effacé et il s'affiche « Ce message a été supprimé ».
  * Autorisé pour l'auteur du message, ou pour le chef (créateur) d'un groupe
  * qui modère ; sinon 403. Un message déjà supprimé renvoie 400.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur connecté
+ * @param {number} idMessage Identifiant du message
+ * @returns {Promise<Object>} Le message marqué supprimé
  */
 async function deleteMessage(idConversation, idUser, idMessage) {
   conversationService.ensureIsMember(idConversation, idUser);
@@ -250,6 +305,12 @@ async function deleteMessage(idConversation, idUser, idMessage) {
 /**
  * Pose une réaction sur un message. Re-choisir le même emoji retire la réaction,
  * en choisir un autre la remplace (une seule réaction par personne et par message).
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur connecté
+ * @param {number} idMessage Identifiant du message
+ * @param {string} emoji Emoji choisi (parmi EMOJIS_AUTORISES)
+ * @returns {Promise<Object>} Le message avec ses réactions à jour
  */
 async function reagirMessage(idConversation, idUser, idMessage, emoji) {
   conversationService.ensureIsMember(idConversation, idUser);
@@ -287,6 +348,11 @@ async function reagirMessage(idConversation, idUser, idMessage, emoji) {
  * Retire la réaction de idUser sur un message (route DELETE .../reaction).
  * Vérifie l'appartenance à la conversation et que le message est visible pour lui.
  * Renvoie le message avec ses réactions à jour.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur connecté
+ * @param {number} idMessage Identifiant du message
+ * @returns {Promise<Object>} Le message avec ses réactions à jour
  */
 async function retirerReaction(idConversation, idUser, idMessage) {
   conversationService.ensureIsMember(idConversation, idUser);

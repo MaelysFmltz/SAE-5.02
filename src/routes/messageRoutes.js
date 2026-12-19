@@ -4,6 +4,8 @@
  * lecture, envoi, marquage en lu, modification, suppression et réactions (emoji).
  * Toutes les routes nécessitent d'être authentifié (authMiddleware).
  * Les droits (membre, auteur, chef du groupe) sont vérifiés dans messageService.
+ *
+ * @module routes/messageRoutes
  */
 const express = require('express');
 const router = express.Router();

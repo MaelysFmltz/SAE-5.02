@@ -4,6 +4,8 @@
  * (lecture, envoi, marquage en lu, modification, suppression, réactions) :
  * lit et vérifie les paramètres de l'URL, délègue à messageService, puis renvoie
  * du JSON. Les erreurs (err.status) sont converties en réponse par repondreErreur.
+ *
+ * @module controllers/messageController
  */
 
 const { repondreErreur } = require('../utils/httpErrors');
@@ -11,6 +13,9 @@ const messageService = require('../services/messageService');
 
 /**
  * Parse un idConversation de route en entier valide, ou lève une erreur 400.
+ *
+ * @param {string} raw Valeur de req.params.idConversation
+ * @returns {number} L'identifiant (erreur 400 si invalide)
  */
 function parseIdConversation(raw) {
   const idConversation = Number(raw);
@@ -28,6 +33,10 @@ function parseIdConversation(raw) {
  * GET /api/conversations/:idConversation/messages
  * Renvoie les messages de la conversation (avec leurs réactions) en JSON.
  * Appelé au chargement de la page puis toutes les 3 s par public/js/messages.js.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function getMessages(req, res) {
   try {
@@ -42,6 +51,10 @@ async function getMessages(req, res) {
 /**
  * POST /api/conversations/:idConversation/messages   corps : { contenu }
  * Envoie un message ; répond 201 avec le message créé.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function sendMessage(req, res) {
   try {
@@ -57,6 +70,10 @@ async function sendMessage(req, res) {
 /**
  * PUT /api/conversations/:idConversation/read
  * Marque la conversation comme lue pour l'utilisateur connecté.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function markAsRead(req, res) {
   try {
@@ -70,6 +87,9 @@ async function markAsRead(req, res) {
 
 /**
  * Parse un idMessage de route en entier valide, ou lève une erreur 400.
+ *
+ * @param {string} raw Valeur de req.params.idMessage
+ * @returns {number} L'identifiant (erreur 400 si invalide)
  */
 function parseIdMessage(raw) {
   const idMessage = Number(raw);
@@ -86,6 +106,10 @@ function parseIdMessage(raw) {
 /**
  * PUT /api/conversations/:idConversation/messages/:idMessage   corps : { contenu }
  * Modifie son propre message ; répond avec le message mis à jour.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function editMessage(req, res) {
   try {
@@ -104,6 +128,10 @@ async function editMessage(req, res) {
  * DELETE /api/conversations/:idConversation/messages/:idMessage
  * Supprime un message (auteur, ou chef du groupe) ; répond avec le message
  * marqué « supprimé ».
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function deleteMessage(req, res) {
   try {
@@ -120,6 +148,10 @@ async function deleteMessage(req, res) {
 /**
  * PUT /api/conversations/:idConversation/messages/:idMessage/reaction   corps : { emoji }
  * Pose, change ou retire (même emoji) sa réaction ; répond avec le message à jour.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function reagirMessage(req, res) {
   try {
@@ -137,6 +169,10 @@ async function reagirMessage(req, res) {
 /**
  * DELETE /api/conversations/:idConversation/messages/:idMessage/reaction
  * Retire sa réaction ; répond avec le message à jour.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function retirerReaction(req, res) {
   try {

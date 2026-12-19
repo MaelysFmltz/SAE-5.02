@@ -5,6 +5,8 @@
  * départ d'un groupe, retrait de sa liste (masquer) et suppression.
  * Toutes les routes nécessitent d'être authentifié (authMiddleware).
  * Les droits (membre, chef du groupe) sont vérifiés dans conversationService.
+ *
+ * @module routes/conversationRoutes
  */
 
 const express = require('express');

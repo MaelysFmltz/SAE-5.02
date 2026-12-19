@@ -1,1 +1,26 @@
 # models/postModel
+
+## Functions
+
+- [createCollage](functions/createCollage.md)
+- [createDuo](functions/createDuo.md)
+- [createMediaPost](functions/createMediaPost.md)
+- [createPublication](functions/createPublication.md)
+- [createRepost](functions/createRepost.md)
+- [deletePostByIdAndUser](functions/deletePostByIdAndUser.md)
+- [deleteRepost](functions/deleteRepost.md)
+- [findAllPostsWithMedia](functions/findAllPostsWithMedia.md)
+- [findAuthor](functions/findAuthor.md)
+- [findById](functions/findById.md)
+- [findByUserId](functions/findByUserId.md)
+- [findPostById](functions/findPostById.md)
+- [findPostsByUserId](functions/findPostsByUserId.md)
+- [findRemixChain](functions/findRemixChain.md)
+- [findRepost](functions/findRepost.md)
+- [findRepostedPubliIds](functions/findRepostedPubliIds.md)
+- [findWithOriginal](functions/findWithOriginal.md)
+- [resolveMediaSource](functions/resolveMediaSource.md)
+- [supprimerPublication](functions/supprimerPublication.md)
+- [trouverAuteurOriginal](functions/trouverAuteurOriginal.md)
+- [updateCaption](functions/updateCaption.md)
+- [updateCommentsEnabled](functions/updateCommentsEnabled.md)

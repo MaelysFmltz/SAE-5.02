@@ -2,7 +2,7 @@
 
 > **listerAmis**(`db`, `idUser`): `any`
 
-Defined in: [services/friendshipService.js:57](https://github.com/MaelysFmltz/SAE-5.02/blob/1a9d9db9e82a8caff7ee9346a611d8811fca7e5c/src/services/friendshipService.js#L57)
+Defined in: [services/friendshipService.js:73](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/friendshipService.js#L73)
 
 ## Parameters
 

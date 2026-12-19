@@ -3,12 +3,17 @@
  * Accès direct à la base pour la table Conversation :
  * création, recherche d'une conversation à 2 déjà existante,
  * liste des conversations d'un utilisateur, gestion des membres.
+ *
+ * @module models/conversationModel
  */
 
 const db = require('../config/database');
 
 /**
  * Crée une conversation vide (sans membres) et retourne son id
+ *
+ * @param {string|null} [titreGroupe=null] Titre du groupe, ou null pour une conversation à 2
+ * @returns {number} L'identifiant de la conversation créée
  */
 function createConversation(titreGroupe = null) {
   const info = db.prepare(
@@ -21,6 +26,10 @@ function createConversation(titreGroupe = null) {
  * Cherche une conversation à 2 (sans titre de groupe) qui contient EXACTEMENT
  * ces deux utilisateurs, ni plus ni moins. Sert à éviter de dupliquer une
  * conversation privée déjà existante entre deux personnes.
+ *
+ * @param {number} idUserA Premier utilisateur
+ * @param {number} idUserB Second utilisateur
+ * @returns {Object|undefined} { idConversation } si elle existe, sinon undefined
  */
 function findDirectConversationBetween(idUserA, idUserB) {
   const query = `
@@ -45,6 +54,11 @@ function findDirectConversationBetween(idUserA, idUserB) {
  * - Les messages effacés par ce membre (idMessageMasqueJusqua) sont ignorés.
  * - Les conversations masquées (« supprimées de sa liste ») sont exclues,
  *   sauf si options.inclureMasquees est vrai.
+ *
+ * @param {number} idUser Utilisateur dont on veut la liste
+ * @param {Object} [options] Options
+ * @param {boolean} [options.inclureMasquees=false] Inclure les conversations masquées
+ * @returns {Object[]} Les conversations, la plus récemment active en premier
  */
 function getConversationsForUser(idUser, options = {}) {
   const inclureMasquees = options.inclureMasquees === true;
@@ -99,6 +113,9 @@ function getConversationsForUser(idUser, options = {}) {
 
 /**
  * Récupère une conversation par son id (sans les membres)
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @returns {Object|undefined} { idConversation, titreGroupe, dateCreation } ou undefined
  */
 function getConversationById(idConversation) {
   return db.prepare(
@@ -108,6 +125,10 @@ function getConversationById(idConversation) {
 
 /**
  * Met à jour le titre d'une conversation de groupe
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {string} titreGroupe Nouveau titre (déjà nettoyé)
+ * @returns {Object} Résultat better-sqlite3
  */
 function updateTitre(idConversation, titreGroupe) {
   return db.prepare(
@@ -117,6 +138,9 @@ function updateTitre(idConversation, titreGroupe) {
 
 /**
  * Récupère les membres (pseudo + statut de créateur/chef inclus) d'une conversation
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @returns {Object[]} Membres { idUser, pseudo, estCreateur }, le chef en premier
  */
 function getMembers(idConversation) {
   const query = `
@@ -132,6 +156,9 @@ function getMembers(idConversation) {
 /**
  * Supprime définitivement une conversation (cascade sur ConversationMembre
  * et Message via ON DELETE CASCADE)
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @returns {Object} Résultat better-sqlite3
  */
 function deleteConversation(idConversation) {
   return db.prepare(
@@ -141,6 +168,10 @@ function deleteConversation(idConversation) {
 
 /**
  * Vérifie qu'un utilisateur fait bien partie d'une conversation
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur
+ * @returns {boolean} true si l'utilisateur est membre
  */
 function isMember(idConversation, idUser) {
   const row = db.prepare(
@@ -151,6 +182,10 @@ function isMember(idConversation, idUser) {
 
 /**
  * Vérifie qu'un utilisateur est le créateur/chef d'une conversation de groupe
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur
+ * @returns {boolean} true si l'utilisateur est le chef du groupe
  */
 function isCreateur(idConversation, idUser) {
   const row = db.prepare(

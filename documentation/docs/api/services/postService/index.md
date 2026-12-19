@@ -1,1 +1,27 @@
 # services/postService
+
+## Functions
+
+- [createCollage](functions/createCollage.md)
+- [createDuo](functions/createDuo.md)
+- [createMediaPost](functions/createMediaPost.md)
+- [createPublication](functions/createPublication.md)
+- [createRepost](functions/createRepost.md)
+- [deletePost](functions/deletePost.md)
+- [filtrerPublicationsVisibles](functions/filtrerPublicationsVisibles.md)
+- [getAllPosts](functions/getAllPosts.md)
+- [getFeedForUser](functions/getFeedForUser.md)
+- [getPublication](functions/getPublication.md)
+- [getPublicationForUser](functions/getPublicationForUser.md)
+- [getRemixChainForUser](functions/getRemixChainForUser.md)
+- [getUserPosts](functions/getUserPosts.md)
+- [masquerOriginalSiInvisible](functions/masquerOriginalSiInvisible.md)
+- [masquerOriginauxInvisibles](functions/masquerOriginauxInvisibles.md)
+- [modifierEtatCommentaires](functions/modifierEtatCommentaires.md)
+- [modifierLegendePublication](functions/modifierLegendePublication.md)
+- [modifierVisibilite](functions/modifierVisibilite.md)
+- [obtenirAuteurOriginal](functions/obtenirAuteurOriginal.md)
+- [peutVoirPublication](functions/peutVoirPublication.md)
+- [sontAmis](functions/sontAmis.md)
+- [supprimerPublication](functions/supprimerPublication.md)
+- [toggleRepost](functions/toggleRepost.md)

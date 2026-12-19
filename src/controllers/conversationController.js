@@ -3,6 +3,8 @@
  * Reçoit les requêtes HTTP liées aux conversations, délègue à
  * conversationService, et renvoie le code de statut approprié.
  * Les erreurs (err.status) sont converties en réponse par repondreErreur.
+ *
+ * @module controllers/conversationController
  */
 
 const { repondreErreur } = require('../utils/httpErrors');
@@ -10,6 +12,9 @@ const conversationService = require('../services/conversationService');
 
 /**
  * Parse un idConversation de route en entier valide, ou lève une erreur 400.
+ *
+ * @param {string} raw Valeur de req.params.idConversation
+ * @returns {number} L'identifiant (erreur 400 si invalide)
  */
 function parseIdConversation(raw) {
   const idConversation = Number(raw);
@@ -26,6 +31,10 @@ function parseIdConversation(raw) {
 /**
  * GET /api/conversations
  * Liste des conversations de l'utilisateur connecté.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function getMyConversations(req, res) {
   try {
@@ -40,6 +49,10 @@ async function getMyConversations(req, res) {
  * POST /api/conversations/direct   corps : { idUserDestinataire }
  * Ouvre une conversation privée (ou réutilise celle qui existe déjà) ;
  * répond 201 avec { idConversation }.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function createDirect(req, res) {
   try {
@@ -58,6 +71,10 @@ async function createDirect(req, res) {
  * POST /api/conversations/group   corps : { membres: [idUser...], titreGroupe? }
  * Crée un groupe dont l'utilisateur connecté devient le chef ;
  * répond 201 avec { idConversation }.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function createGroup(req, res) {
   try {
@@ -76,6 +93,10 @@ async function createGroup(req, res) {
 /**
  * GET /api/conversations/:idConversation/members
  * Renvoie { membres } (réservé aux membres de la conversation).
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function getMembers(req, res) {
   try {
@@ -90,6 +111,10 @@ async function getMembers(req, res) {
 /**
  * POST /api/conversations/:idConversation/members   corps : { idUsers: [...] }
  * Ajoute des participants au groupe (chef uniquement) ; renvoie { membres }.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function addParticipants(req, res) {
   try {
@@ -111,6 +136,10 @@ async function addParticipants(req, res) {
 /**
  * DELETE /api/conversations/:idConversation/members/:idUser
  * Retire un membre du groupe (chef uniquement) ; renvoie { membres }.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function removeParticipant(req, res) {
   try {
@@ -132,6 +161,10 @@ async function removeParticipant(req, res) {
 /**
  * PUT /api/conversations/:idConversation   corps : { titreGroupe }
  * Renomme le groupe (chef uniquement) ; renvoie { titreGroupe } nettoyé.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function renameGroup(req, res) {
   try {
@@ -155,6 +188,10 @@ async function renameGroup(req, res) {
  * Groupe : le chef le supprime pour tout le monde.
  * Conversation directe : retirée de la liste de l'utilisateur seulement.
  * Le champ « resultat » ('supprimee' ou 'masquee') indique ce qui a été fait.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function deleteConversation(req, res) {
   try {
@@ -175,6 +212,10 @@ async function deleteConversation(req, res) {
  * POST /api/conversations/:idConversation/masquer
  * Retire la conversation de sa propre liste et efface l'historique pour soi seul
  * (les autres membres ne voient aucun changement).
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function masquerConversation(req, res) {
   try {
@@ -189,6 +230,10 @@ async function masquerConversation(req, res) {
 /**
  * POST /api/conversations/:idConversation/leave
  * Quitter un groupe (impossible pour le chef, qui doit le supprimer).
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise<Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
  */
 async function leaveGroup(req, res) {
   try {
