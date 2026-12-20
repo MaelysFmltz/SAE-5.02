@@ -1,8 +1,11 @@
 # Function: modifierStatutSignalement()
 
-> **modifierStatutSignalement**(`db`, `idSignalement`, `statut`, `idUserConnecte`): \{ `code?`: `undefined`; `erreur`: `string`; `succes`: `boolean`; \} \| \{ `code`: `number`; `erreur`: `string`; `succes`: `boolean`; \} \| \{ `code?`: `undefined`; `erreur?`: `undefined`; `succes`: `boolean`; \}
+> **modifierStatutSignalement**(`db`, `idSignalement`, `statut`, `idUserConnecte`): `object`
 
-Defined in: [services/reportService.js:184](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/reportService.js#L184)
+Defined in: [services/reportService.js:245](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/services/reportService.js#L245)
+
+Change le statut d'un signalement.
+Refusé (code 403) si le modérateur est lui-même visé par le signalement.
 
 ## Parameters
 
@@ -12,16 +15,32 @@ Defined in: [services/reportService.js:184](https://github.com/MaelysFmltz/SAE-5
 
 ### idSignalement
 
-`any`
+`number`
 
 ### statut
 
-`any`
+`string`
+
+en_attente, traite ou rejete.
 
 ### idUserConnecte
 
-`any`
+`number`
+
+Modérateur qui traite le signalement.
 
 ## Returns
 
-\{ `code?`: `undefined`; `erreur`: `string`; `succes`: `boolean`; \} \| \{ `code`: `number`; `erreur`: `string`; `succes`: `boolean`; \} \| \{ `code?`: `undefined`; `erreur?`: `undefined`; `succes`: `boolean`; \}
+`object`
+
+### code?
+
+> `optional` **code?**: `number`
+
+### erreur?
+
+> `optional` **erreur?**: `string`
+
+### succes
+
+> **succes**: `boolean`

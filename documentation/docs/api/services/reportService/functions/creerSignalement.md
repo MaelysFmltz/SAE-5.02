@@ -1,8 +1,14 @@
 # Function: creerSignalement()
 
-> **creerSignalement**(`db`, `idUserAuteur`, `typeContenu`, `idContenu`, `motif`): \{ `erreur`: `string`; `idSignalement?`: `undefined`; `succes`: `boolean`; \} \| \{ `erreur?`: `undefined`; `idSignalement`: `any`; `succes`: `boolean`; \}
+> **creerSignalement**(`db`, `idUserAuteur`, `typeContenu`, `idContenu`, `motif`): `object`
 
-Defined in: [services/reportService.js:11](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/reportService.js#L11)
+Defined in: [services/reportService.js:36](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/services/reportService.js#L36)
+
+Vérifie la demande puis enregistre le signalement.
+
+Refusé si : type inconnu, motif vide ou de plus de 500 caractères,
+contenu déjà signalé par la même personne, contenu introuvable,
+ou message d'une conversation dont on ne fait pas partie.
 
 ## Parameters
 
@@ -12,20 +18,40 @@ Defined in: [services/reportService.js:11](https://github.com/MaelysFmltz/SAE-5.
 
 ### idUserAuteur
 
-`any`
+`number`
+
+Utilisateur qui signale.
 
 ### typeContenu
 
-`any`
+`string`
+
+publication, commentaire, utilisateur, media ou message.
 
 ### idContenu
 
-`any`
+`number`
+
+Id du contenu signalé.
 
 ### motif
 
-`any`
+`string`
+
+Raison du signalement.
 
 ## Returns
 
-\{ `erreur`: `string`; `idSignalement?`: `undefined`; `succes`: `boolean`; \} \| \{ `erreur?`: `undefined`; `idSignalement`: `any`; `succes`: `boolean`; \}
+`object`
+
+### erreur?
+
+> `optional` **erreur?**: `string`
+
+### idSignalement?
+
+> `optional` **idSignalement?**: `number`
+
+### succes
+
+> **succes**: `boolean`

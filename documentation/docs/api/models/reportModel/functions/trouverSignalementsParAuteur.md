@@ -1,10 +1,10 @@
 # Function: trouverSignalementsParAuteur()
 
-> **trouverSignalementsParAuteur**(`db`, `idUserAuteur`): `any`
+> **trouverSignalementsParAuteur**(`db`, `idUserAuteur`): `Object`[]
 
-Defined in: [models/reportModel.js:98](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/models/reportModel.js#L98)
+Defined in: [models/reportModel.js:124](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/models/reportModel.js#L124)
 
-Récupère les tickets créés par un utilisateur spécifique.
+Signalements créés par un utilisateur, du plus récent au plus ancien.
 
 ## Parameters
 
@@ -14,8 +14,8 @@ Récupère les tickets créés par un utilisateur spécifique.
 
 ### idUserAuteur
 
-`any`
+`number`
 
 ## Returns
 
-`any`
+`Object`[]

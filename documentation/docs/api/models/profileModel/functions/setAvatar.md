@@ -2,7 +2,7 @@
 
 > **setAvatar**(`idUser`, `nomMedia`, `typeMedia`): `void`
 
-Defined in: [models/profileModel.js:97](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/models/profileModel.js#L97)
+Defined in: [models/profileModel.js:97](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/models/profileModel.js#L97)
 
 Enregistre un nouveau média (idPubli NULL, réservé à l'avatar)
 et le définit comme photo de profil de l'utilisateur, en une

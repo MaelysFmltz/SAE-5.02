@@ -1,20 +1,25 @@
 # Function: bloquerUtilisateur()
 
-> **bloquerUtilisateur**(`idUserBloqueur`, `idUserBloque`, `db?`): \{ `erreur`: `string`; `message?`: `undefined`; `succes`: `boolean`; \} \| \{ `erreur?`: `undefined`; `message`: `string`; `succes`: `boolean`; \} \| \{ `erreur?`: `undefined`; `message?`: `undefined`; `succes`: `boolean`; \}
+> **bloquerUtilisateur**(`idUserBloqueur`, `idUserBloque`, `db?`): `object`
 
-Defined in: [services/blockService.js:6](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/blockService.js#L6)
+Defined in: [services/blockService.js:18](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/services/blockService.js#L18)
 
-Bloque un utilisateur cible et supprime immédiatement toute relation sociale réciproque.
+Bloque un utilisateur et supprime les abonnements dans les deux sens
+(le tout dans une transaction). Bloquer deux fois ne fait rien de plus.
 
 ## Parameters
 
 ### idUserBloqueur
 
-`any`
+`number`
+
+Utilisateur qui bloque.
 
 ### idUserBloque
 
-`any`
+`number`
+
+Utilisateur bloqué.
 
 ### db?
 
@@ -22,4 +27,16 @@ Bloque un utilisateur cible et supprime immédiatement toute relation sociale r�
 
 ## Returns
 
-\{ `erreur`: `string`; `message?`: `undefined`; `succes`: `boolean`; \} \| \{ `erreur?`: `undefined`; `message`: `string`; `succes`: `boolean`; \} \| \{ `erreur?`: `undefined`; `message?`: `undefined`; `succes`: `boolean`; \}
+`object`
+
+### erreur?
+
+> `optional` **erreur?**: `string`
+
+### message?
+
+> `optional` **message?**: `string`
+
+### succes
+
+> **succes**: `boolean`

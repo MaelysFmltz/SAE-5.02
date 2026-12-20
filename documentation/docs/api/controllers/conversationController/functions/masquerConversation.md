@@ -2,7 +2,7 @@
 
 > **masquerConversation**(`req`, `res`): `Promise`\<`Object`\>
 
-Defined in: [controllers/conversationController.js:220](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/controllers/conversationController.js#L220)
+Defined in: [controllers/conversationController.js:220](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/controllers/conversationController.js#L220)
 
 POST /api/conversations/:idConversation/masquer
 Retire la conversation de sa propre liste et efface l'historique pour soi seul

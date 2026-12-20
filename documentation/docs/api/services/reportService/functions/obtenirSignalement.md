@@ -1,8 +1,11 @@
 # Function: obtenirSignalement()
 
-> **obtenirSignalement**(`db`, `idSignalement`, `idUserConnecte`): `any`
+> **obtenirSignalement**(`db`, `idSignalement`, `idUserConnecte`): `Object` \| `null`
 
-Defined in: [services/reportService.js:140](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/reportService.js#L140)
+Defined in: [services/reportService.js:180](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/services/reportService.js#L180)
+
+Renvoie un signalement, sauf s'il vise l'utilisateur connecté :
+un modérateur ne doit pas voir les signalements qui le concernent.
 
 ## Parameters
 
@@ -12,12 +15,12 @@ Defined in: [services/reportService.js:140](https://github.com/MaelysFmltz/SAE-5
 
 ### idSignalement
 
-`any`
+`number`
 
 ### idUserConnecte
 
-`any`
+`number`
 
 ## Returns
 
-`any`
+`Object` \| `null`

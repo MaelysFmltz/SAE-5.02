@@ -2,7 +2,7 @@
 
 > **reagirMessage**(`idConversation`, `idUser`, `idMessage`, `emoji`): `Promise`\<`Object`\>
 
-Defined in: [services/messageService.js:315](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/messageService.js#L315)
+Defined in: [services/messageService.js:315](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/services/messageService.js#L315)
 
 Pose une réaction sur un message. Re-choisir le même emoji retire la réaction,
 en choisir un autre la remplace (une seule réaction par personne et par message).

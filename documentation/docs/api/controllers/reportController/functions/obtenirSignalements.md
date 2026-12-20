@@ -1,8 +1,13 @@
 # Function: obtenirSignalements()
 
-> **obtenirSignalements**(`req`, `res`): `any`
+> **obtenirSignalements**(`req`, `res`): `Object`[]
 
-Defined in: [controllers/reportController.js:142](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/controllers/reportController.js#L142)
+Defined in: [controllers/reportController.js:181](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/controllers/reportController.js#L181)
+
+`GET /api/signalements` (staff)
+
+Liste tous les signalements pour le panneau de modération.
+Ceux qui visent le modérateur connecté sont retirés.
 
 ## Parameters
 
@@ -16,4 +21,6 @@ Defined in: [controllers/reportController.js:142](https://github.com/MaelysFmltz
 
 ## Returns
 
-`any`
+`Object`[]
+
+200 avec la liste.

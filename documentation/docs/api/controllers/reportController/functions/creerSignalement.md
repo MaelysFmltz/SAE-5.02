@@ -1,8 +1,13 @@
 # Function: creerSignalement()
 
-> **creerSignalement**(`req`, `res`): `any`
+> **creerSignalement**(`req`, `res`): `Object`
 
-Defined in: [controllers/reportController.js:81](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/controllers/reportController.js#L81)
+Defined in: [controllers/reportController.js:103](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/controllers/reportController.js#L103)
+
+`POST /api/signalements`
+
+Crée un signalement. Le motif choisi et le texte libre sont réunis
+dans un seul champ.
 
 ## Parameters
 
@@ -10,10 +15,14 @@ Defined in: [controllers/reportController.js:81](https://github.com/MaelysFmltz/
 
 `any`
 
+body : typeContenu, idContenu, motif, description (facultatif)
+
 ### res
 
 `any`
 
 ## Returns
 
-`any`
+`Object`
+
+201 si créé, 400 si la demande est refusée.

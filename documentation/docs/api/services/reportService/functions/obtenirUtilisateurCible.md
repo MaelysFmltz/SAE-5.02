@@ -1,8 +1,10 @@
 # Function: obtenirUtilisateurCible()
 
-> **obtenirUtilisateurCible**(`db`, `typeContenu`, `idContenu`): \{ `idUser`: `any`; \} \| `null`
+> **obtenirUtilisateurCible**(`db`, `typeContenu`, `idContenu`): \{ `idUser`: `number`; \} \| `null`
 
-Defined in: [services/reportService.js:135](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/reportService.js#L135)
+Defined in: [services/reportService.js:167](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/services/reportService.js#L167)
+
+Retrouve l'auteur du contenu signalé.
 
 ## Parameters
 
@@ -12,12 +14,14 @@ Defined in: [services/reportService.js:135](https://github.com/MaelysFmltz/SAE-5
 
 ### typeContenu
 
-`any`
+`string`
 
 ### idContenu
 
-`any`
+`number`
 
 ## Returns
 
-\{ `idUser`: `any`; \} \| `null`
+\{ `idUser`: `number`; \} \| `null`
+
+null si l'auteur est introuvable.

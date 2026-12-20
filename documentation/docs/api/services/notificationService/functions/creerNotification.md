@@ -2,7 +2,7 @@
 
 > **creerNotification**(`idDestinataire`, `idActeur`, `type`, `idSource?`): `any`
 
-Defined in: [services/notificationService.js:52](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/notificationService.js#L52)
+Defined in: [services/notificationService.js:52](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/services/notificationService.js#L52)
 
 Crée une notification. Volontairement SYNCHRONE (pas de await nécessaire)
 et qui ne plante JAMAIS : une notification ratée ne doit pas empêcher

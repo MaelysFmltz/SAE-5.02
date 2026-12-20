@@ -1,8 +1,11 @@
 # Function: supprimerDefinitivement()
 
-> **supprimerDefinitivement**(`db?`, `idUser`, `idUserConnecte?`): \{ `erreur`: `string`; `succes`: `boolean`; \} \| \{ `erreur?`: `undefined`; `succes`: `boolean`; \}
+> **supprimerDefinitivement**(`db?`, `idUser`, `idUserConnecte?`): `object`
 
-Defined in: [services/userService.js:141](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/userService.js#L141)
+Defined in: [services/userService.js:166](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/services/userService.js#L166)
+
+Supprime un compte de la base. Ses publications, commentaires, messages, etc.
+sont supprimés avec lui grâce aux clés étrangères (ON DELETE CASCADE).
 
 ## Parameters
 
@@ -12,12 +15,24 @@ Defined in: [services/userService.js:141](https://github.com/MaelysFmltz/SAE-5.0
 
 ### idUser
 
-`any`
+`number`
+
+Compte à supprimer.
 
 ### idUserConnecte?
 
-`null` = `null`
+`number` \| `null`
+
+Personne qui fait l'action (ne peut pas se supprimer elle-même).
 
 ## Returns
 
-\{ `erreur`: `string`; `succes`: `boolean`; \} \| \{ `erreur?`: `undefined`; `succes`: `boolean`; \}
+`object`
+
+### erreur?
+
+> `optional` **erreur?**: `string`
+
+### succes
+
+> **succes**: `boolean`

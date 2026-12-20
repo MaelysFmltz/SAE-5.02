@@ -1,10 +1,12 @@
 # Function: trouverAuteurContenu()
 
-> **trouverAuteurContenu**(`db`, `typeContenu`, `idContenu`): `any`
+> **trouverAuteurContenu**(`db`, `typeContenu`, `idContenu`): `number` \| `null`
 
-Defined in: [models/reportModel.js:146](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/models/reportModel.js#L146)
+Defined in: [models/reportModel.js:189](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/models/reportModel.js#L189)
 
-Récupère l'auteur du contenu signalé selon le type d'entité.
+Retrouve l'id de l'auteur du contenu signalé.
+Pour un message, le nom de la colonne de l'expéditeur est détecté,
+car il a changé selon les versions de la base.
 
 ## Parameters
 
@@ -14,12 +16,12 @@ Récupère l'auteur du contenu signalé selon le type d'entité.
 
 ### typeContenu
 
-`any`
+`string`
 
 ### idContenu
 
-`any`
+`number`
 
 ## Returns
 
-`any`
+`number` \| `null`

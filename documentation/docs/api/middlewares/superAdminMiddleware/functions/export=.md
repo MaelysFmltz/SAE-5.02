@@ -2,10 +2,11 @@
 
 > **export=**(`req`, `res`, `next`): `any`
 
-Defined in: [middlewares/superAdminMiddleware.js:5](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/middlewares/superAdminMiddleware.js#L5)
+Defined in: [middlewares/superAdminMiddleware.js:15](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/middlewares/superAdminMiddleware.js#L15)
 
-Middleware de vérification des privilèges du Super Administrateur.
-Vérifie si l'utilisateur connecté correspond aux identifiants stricts définis dans le .env.
+Laisse passer uniquement le superadmin défini dans le .env
+(SUPERADMIN_PSEUDO ou SUPERADMIN_EMAIL).
+Répond 401 si personne n'est connecté, 403 sinon.
 
 ## Parameters
 

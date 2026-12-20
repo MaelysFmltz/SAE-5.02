@@ -2,19 +2,23 @@
 
 > **estBloque**(`idUserA`, `idUserB`, `db?`): `object`
 
-Defined in: [services/blockService.js:78](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/blockService.js#L78)
+Defined in: [services/blockService.js:101](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/services/blockService.js#L101)
 
-Vérifie l'état de blocage bilatéral entre deux comptes.
+Indique qui bloque qui entre deux comptes.
 
 ## Parameters
 
 ### idUserA
 
-`any`
+`number`
+
+En général l'utilisateur connecté.
 
 ### idUserB
 
-`any`
+`number`
+
+L'autre compte.
 
 ### db?
 
@@ -26,8 +30,8 @@ Vérifie l'état de blocage bilatéral entre deux comptes.
 
 ### ilMeBloque
 
-> **ilMeBloque**: `boolean` = `false`
+> **ilMeBloque**: `boolean`
 
 ### jeLuiBloque
 
-> **jeLuiBloque**: `boolean` = `false`
+> **jeLuiBloque**: `boolean`

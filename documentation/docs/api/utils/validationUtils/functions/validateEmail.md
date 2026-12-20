@@ -2,7 +2,7 @@
 
 > **validateEmail**(`email`): `string`
 
-Defined in: [utils/validationUtils.js:31](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/utils/validationUtils.js#L31)
+Defined in: [utils/validationUtils.js:31](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/utils/validationUtils.js#L31)
 
 ## Parameters
 

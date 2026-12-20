@@ -2,7 +2,7 @@
 
 > **export=**: `object`
 
-Defined in: [services/conversationService.js:446](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/conversationService.js#L446)
+Defined in: [services/conversationService.js:446](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/services/conversationService.js#L446)
 
 ## Type Declaration
 

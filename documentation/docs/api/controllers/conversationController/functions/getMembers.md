@@ -2,7 +2,7 @@
 
 > **getMembers**(`req`, `res`): `Promise`\<`Object`\>
 
-Defined in: [controllers/conversationController.js:101](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/controllers/conversationController.js#L101)
+Defined in: [controllers/conversationController.js:101](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/controllers/conversationController.js#L101)
 
 GET /api/conversations/:idConversation/members
 Renvoie { membres } (réservé aux membres de la conversation).

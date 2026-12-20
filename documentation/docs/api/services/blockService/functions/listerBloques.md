@@ -1,16 +1,16 @@
 # Function: listerBloques()
 
-> **listerBloques**(`idUserBloqueur`, `db?`): `any`
+> **listerBloques**(`idUserBloqueur`, `db?`): `object`[]
 
-Defined in: [services/blockService.js:65](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/blockService.js#L65)
+Defined in: [services/blockService.js:84](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/services/blockService.js#L84)
 
-Liste l'ensemble des comptes bloqués par un utilisateur (avec date).
+Comptes bloqués par un utilisateur, du plus récent au plus ancien.
 
 ## Parameters
 
 ### idUserBloqueur
 
-`any`
+`number`
 
 ### db?
 
@@ -18,4 +18,4 @@ Liste l'ensemble des comptes bloqués par un utilisateur (avec date).
 
 ## Returns
 
-`any`
+`object`[]

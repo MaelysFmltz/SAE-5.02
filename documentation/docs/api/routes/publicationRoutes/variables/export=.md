@@ -2,4 +2,4 @@
 
 > `const` **export=**: `any`
 
-Defined in: [routes/publicationRoutes.js:7](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/routes/publicationRoutes.js#L7)
+Defined in: [routes/publicationRoutes.js:7](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/routes/publicationRoutes.js#L7)

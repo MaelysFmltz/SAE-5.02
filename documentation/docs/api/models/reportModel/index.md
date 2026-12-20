@@ -1,5 +1,15 @@
 # models/reportModel
 
+## File
+
+reportModel.js
+
+## Description
+
+Requêtes SQL sur la table Signalement.
+Certaines fonctions vérifient d'abord les colonnes présentes,
+pour rester compatibles avec les anciennes bases.
+
 ## Functions
 
 - [creerSignalement](functions/creerSignalement.md)

@@ -1,10 +1,10 @@
 # Function: creerSignalement()
 
-> **creerSignalement**(`db`, `idUserAuteur`, `typeContenu`, `idContenu`, `motif`): `any`
+> **creerSignalement**(`db`, `idUserAuteur`, `typeContenu`, `idContenu`, `motif`): `number` \| `bigint`
 
-Defined in: [models/reportModel.js:16](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/models/reportModel.js#L16)
+Defined in: [models/reportModel.js:34](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/models/reportModel.js#L34)
 
-Crée un signalement pour tout type de contenu.
+Enregistre un signalement, quel que soit le type de contenu.
 
 ## Parameters
 
@@ -14,20 +14,22 @@ Crée un signalement pour tout type de contenu.
 
 ### idUserAuteur
 
-`any`
+`number`
 
 ### typeContenu
 
-`any`
+`string`
 
 ### idContenu
 
-`any`
+`number`
 
 ### motif
 
-`any`
+`string`
 
 ## Returns
 
-`any`
+`number` \| `bigint`
+
+Id du signalement créé.

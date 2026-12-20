@@ -2,9 +2,10 @@
 
 > **modifierStatutSignalement**(`db`, `idSignalement`, `statut`, `idModerateur?`): `any`
 
-Defined in: [models/reportModel.js:123](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/models/reportModel.js#L123)
+Defined in: [models/reportModel.js:160](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/models/reportModel.js#L160)
 
-Met à jour le statut du ticket (compatible schéma standard et étendu).
+Met à jour le statut d'un signalement.
+Si la base a la colonne idModerateur, enregistre aussi qui l'a traité et quand.
 
 ## Parameters
 
@@ -14,15 +15,15 @@ Met à jour le statut du ticket (compatible schéma standard et étendu).
 
 ### idSignalement
 
-`any`
+`number`
 
 ### statut
 
-`any`
+`string`
 
 ### idModerateur?
 
-`null` = `null`
+`number` \| `null`
 
 ## Returns
 

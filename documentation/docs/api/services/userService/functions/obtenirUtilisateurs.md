@@ -1,8 +1,11 @@
 # Function: obtenirUtilisateurs()
 
-> **obtenirUtilisateurs**(`db?`): `any`
+> **obtenirUtilisateurs**(`db?`): `Object`[]
 
-Defined in: [services/userService.js:83](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/userService.js#L83)
+Defined in: [services/userService.js:89](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/services/userService.js#L89)
+
+Liste des comptes pour le panneau d'administration.
+Le superadmin défini dans le .env n'apparaît pas.
 
 ## Parameters
 
@@ -12,4 +15,4 @@ Defined in: [services/userService.js:83](https://github.com/MaelysFmltz/SAE-5.02
 
 ## Returns
 
-`any`
+`Object`[]

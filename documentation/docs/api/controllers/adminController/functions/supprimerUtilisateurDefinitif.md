@@ -1,8 +1,14 @@
 # Function: supprimerUtilisateurDefinitif()
 
-> **supprimerUtilisateurDefinitif**(`req`, `res`): `any`
+> **supprimerUtilisateurDefinitif**(`req`, `res`): `Object`
 
-Defined in: [controllers/adminController.js:94](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/controllers/adminController.js#L94)
+Defined in: [controllers/adminController.js:137](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/controllers/adminController.js#L137)
+
+`DELETE /api/admin/utilisateurs/:idUser`
+
+Supprime un compte de la base avec ses données.
+Impossible sur son propre compte ; un compte admin ne peut être
+supprimé que par le superadmin.
 
 ## Parameters
 
@@ -16,4 +22,6 @@ Defined in: [controllers/adminController.js:94](https://github.com/MaelysFmltz/S
 
 ## Returns
 
-`any`
+`Object`
+
+200, 400, 403, 404 ou 500.

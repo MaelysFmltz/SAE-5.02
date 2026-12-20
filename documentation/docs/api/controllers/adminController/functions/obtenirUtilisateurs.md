@@ -1,8 +1,12 @@
 # Function: obtenirUtilisateurs()
 
-> **obtenirUtilisateurs**(`req`, `res`): `any`
+> **obtenirUtilisateurs**(`req`, `res`): `Object`[]
 
-Defined in: [controllers/adminController.js:5](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/controllers/adminController.js#L5)
+Defined in: [controllers/adminController.js:20](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/controllers/adminController.js#L20)
+
+`GET /api/admin/utilisateurs`
+
+Liste des comptes, sans le superadmin.
 
 ## Parameters
 
@@ -16,4 +20,6 @@ Defined in: [controllers/adminController.js:5](https://github.com/MaelysFmltz/SA
 
 ## Returns
 
-`any`
+`Object`[]
+
+200 avec la liste, 500 en cas d'erreur.

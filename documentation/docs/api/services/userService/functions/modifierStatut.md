@@ -1,8 +1,12 @@
 # Function: modifierStatut()
 
-> **modifierStatut**(`db?`, `idUser`, `statut`, `idUserConnecte?`, `operateurRole?`): \{ `erreur`: `string`; `succes`: `boolean`; \} \| \{ `erreur?`: `undefined`; `succes`: `boolean`; \}
+> **modifierStatut**(`db?`, `idUser`, `statut`, `idUserConnecte?`, `operateurRole?`): `object`
 
-Defined in: [services/userService.js:95](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/userService.js#L95)
+Defined in: [services/userService.js:112](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/services/userService.js#L112)
+
+Change le statut d'un compte (actif, suspendu ou supprime).
+On ne peut pas modifier son propre statut, et seul un admin
+peut modifier le statut d'un autre admin.
 
 ## Parameters
 
@@ -12,20 +16,36 @@ Defined in: [services/userService.js:95](https://github.com/MaelysFmltz/SAE-5.02
 
 ### idUser
 
-`any`
+`number`
+
+Compte visé.
 
 ### statut
 
-`any`
+`string`
+
+actif, suspendu ou supprime.
 
 ### idUserConnecte?
 
-`null` = `null`
+`number` \| `null`
+
+Personne qui fait l'action.
 
 ### operateurRole?
 
-`null` = `null`
+`string` \| `null`
+
+Son rôle.
 
 ## Returns
 
-\{ `erreur`: `string`; `succes`: `boolean`; \} \| \{ `erreur?`: `undefined`; `succes`: `boolean`; \}
+`object`
+
+### erreur?
+
+> `optional` **erreur?**: `string`
+
+### succes
+
+> **succes**: `boolean`

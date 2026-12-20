@@ -1,8 +1,13 @@
 # Function: modifierStatutUtilisateur()
 
-> **modifierStatutUtilisateur**(`req`, `res`): `any`
+> **modifierStatutUtilisateur**(`req`, `res`): `Object`
 
-Defined in: [controllers/adminController.js:15](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/controllers/adminController.js#L15)
+Defined in: [controllers/adminController.js:39](https://github.com/MaelysFmltz/SAE-5.02/blob/main/src/controllers/adminController.js#L39)
+
+`PATCH /api/admin/utilisateurs/:idUser/statut`
+
+Suspend, réactive ou supprime un compte.
+Le statut « supprime » est réservé aux admins.
 
 ## Parameters
 
@@ -10,10 +15,14 @@ Defined in: [controllers/adminController.js:15](https://github.com/MaelysFmltz/S
 
 `any`
 
+body : statut (actif, suspendu, supprime)
+
 ### res
 
 `any`
 
 ## Returns
 
-`any`
+`Object`
+
+200, 400 si refusé, 403 si pas assez de droits.
