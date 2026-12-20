@@ -1,7 +1,19 @@
+/**
+ * @file blockService.js
+ * @description Blocage entre utilisateurs.
+ * Bloquer quelqu'un supprime aussi les abonnements entre les deux comptes.
+ * @module services/blockService
+ */
+
 const dbInstance = require('../config/database');
 
 /**
- * Bloque un utilisateur cible et supprime immédiatement toute relation sociale réciproque.
+ * Bloque un utilisateur et supprime les abonnements dans les deux sens
+ * (le tout dans une transaction). Bloquer deux fois ne fait rien de plus.
+ * @param {number} idUserBloqueur - Utilisateur qui bloque.
+ * @param {number} idUserBloque - Utilisateur bloqué.
+ * @param {import('better-sqlite3').Database} [db]
+ * @returns {{succes: boolean, erreur?: string, message?: string}}
  */
 function bloquerUtilisateur(idUserBloqueur, idUserBloque, db = dbInstance) {
   if (!Number.isInteger(idUserBloque) || idUserBloque <= 0) {
@@ -45,7 +57,11 @@ function bloquerUtilisateur(idUserBloqueur, idUserBloque, db = dbInstance) {
 }
 
 /**
- * Retire le blocage d'un utilisateur cible.
+ * Retire un blocage.
+ * @param {number} idUserBloqueur
+ * @param {number} idUserBloque
+ * @param {import('better-sqlite3').Database} [db]
+ * @returns {{succes: boolean, erreur?: string}}
  */
 function debloquerUtilisateur(idUserBloqueur, idUserBloque, db = dbInstance) {
   if (!Number.isInteger(idUserBloque) || idUserBloque <= 0) {
@@ -60,7 +76,10 @@ function debloquerUtilisateur(idUserBloqueur, idUserBloque, db = dbInstance) {
 }
 
 /**
- * Liste l'ensemble des comptes bloqués par un utilisateur (avec date).
+ * Comptes bloqués par un utilisateur, du plus récent au plus ancien.
+ * @param {number} idUserBloqueur
+ * @param {import('better-sqlite3').Database} [db]
+ * @returns {{idUser: number, pseudo: string, dateBlocage: string}[]}
  */
 function listerBloques(idUserBloqueur, db = dbInstance) {
   return db.prepare(`
@@ -73,7 +92,11 @@ function listerBloques(idUserBloqueur, db = dbInstance) {
 }
 
 /**
- * Vérifie l'état de blocage bilatéral entre deux comptes.
+ * Indique qui bloque qui entre deux comptes.
+ * @param {number} idUserA - En général l'utilisateur connecté.
+ * @param {number} idUserB - L'autre compte.
+ * @param {import('better-sqlite3').Database} [db]
+ * @returns {{jeLuiBloque: boolean, ilMeBloque: boolean}}
  */
 function estBloque(idUserA, idUserB, db = dbInstance) {
   if (!idUserA || !idUserB) {

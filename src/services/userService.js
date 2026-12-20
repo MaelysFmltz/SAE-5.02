@@ -80,6 +80,12 @@ async function removeAccount(idUser, currentPassword) {
 // ADMINISTRATION & MODÉRATION (STATUTS / SANCTIONS)
 // ============================================================
 
+/**
+ * Liste des comptes pour le panneau d'administration.
+ * Le superadmin défini dans le .env n'apparaît pas.
+ * @param {import('better-sqlite3').Database} [db]
+ * @returns {Object[]}
+ */
 function obtenirUtilisateurs(db = dbInstance) {
   const superPseudo = process.env.SUPERADMIN_PSEUDO || '';
   const superEmail = process.env.SUPERADMIN_EMAIL || '';
@@ -92,6 +98,17 @@ function obtenirUtilisateurs(db = dbInstance) {
   `).all(superPseudo, superEmail);
 }
 
+/**
+ * Change le statut d'un compte (actif, suspendu ou supprime).
+ * On ne peut pas modifier son propre statut, et seul un admin
+ * peut modifier le statut d'un autre admin.
+ * @param {import('better-sqlite3').Database} db
+ * @param {number} idUser - Compte visé.
+ * @param {string} statut - actif, suspendu ou supprime.
+ * @param {number|null} [idUserConnecte=null] - Personne qui fait l'action.
+ * @param {string|null} [operateurRole=null] - Son rôle.
+ * @returns {{succes: boolean, erreur?: string}}
+ */
 function modifierStatut(db = dbInstance, idUser, statut, idUserConnecte = null, operateurRole = null) {
   const statutsAutorises = ['actif', 'suspendu', 'supprime'];
 
@@ -138,6 +155,14 @@ function modifierStatut(db = dbInstance, idUser, statut, idUserConnecte = null, 
   };
 }
 
+/**
+ * Supprime un compte de la base. Ses publications, commentaires, messages, etc.
+ * sont supprimés avec lui grâce aux clés étrangères (ON DELETE CASCADE).
+ * @param {import('better-sqlite3').Database} db
+ * @param {number} idUser - Compte à supprimer.
+ * @param {number|null} [idUserConnecte=null] - Personne qui fait l'action (ne peut pas se supprimer elle-même).
+ * @returns {{succes: boolean, erreur?: string}}
+ */
 function supprimerDefinitivement(db = dbInstance, idUser, idUserConnecte = null) {
   if (!Number.isInteger(idUser) || idUser <= 0) {
     return {

@@ -1,3 +1,11 @@
+/**
+ * @file reportRoutes.js
+ * @description Routes `/api/signalements`.
+ * Créer, suivre et supprimer ses signalements : tout utilisateur connecté.
+ * Voir la liste complète et changer un statut : modérateurs et admins.
+ * @module routes/reportRoutes
+ */
+
 const express = require('express');
 const reportController = require('../controllers/reportController');
 const authMiddleware = require('../middlewares/authMiddleware');

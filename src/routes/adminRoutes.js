@@ -1,3 +1,11 @@
+/**
+ * @file adminRoutes.js
+ * @description Routes `/api/admin` du panneau d'administration.
+ * Liste des comptes et sanctions : modérateurs et admins.
+ * Recherche, changement de rôle et suppression définitive : admins uniquement.
+ * @module routes/adminRoutes
+ */
+
 const express = require('express');
 const adminController = require('../controllers/adminController');
 const authMiddleware = require('../middlewares/authMiddleware');

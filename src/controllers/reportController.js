@@ -1,7 +1,14 @@
+/**
+ * @file reportController.js
+ * @description Reçoit les requêtes HTTP liées aux signalements et renvoie du JSON.
+ * Les vérifications métier sont faites dans reportService.
+ * @module controllers/reportController
+ */
+
 const db = require('../config/database');
 const reportService = require('../services/reportService');
 
-// Migration à chaud : garantit l'existence de la colonne reponseModeration si la table existe
+// Ajoute la colonne reponseModeration aux anciennes bases qui ne l'ont pas encore
 try {
     const tableExists = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='Signalement'").get();
     if (tableExists) {
@@ -15,6 +22,12 @@ try {
     // Silencieux si la base n'est pas encore initialisée (cas des mocks ou tests mémoire)
 }
 
+/**
+ * Complète un signalement pour l'affichage : pseudo de l'auteur,
+ * pseudo de la personne visée et aperçu du contenu signalé.
+ * @param {Object} signalement - Ligne de la table Signalement.
+ * @returns {Object|null} Le signalement complété, ou null si vide.
+ */
 function enrichirSignalement(signalement) {
     if (!signalement) return null;
 
@@ -78,6 +91,15 @@ function enrichirSignalement(signalement) {
     };
 }
 
+/**
+ * `POST /api/signalements`
+ *
+ * Crée un signalement. Le motif choisi et le texte libre sont réunis
+ * dans un seul champ.
+ * @param {import('express').Request} req - body : typeContenu, idContenu, motif, description (facultatif)
+ * @param {import('express').Response} res
+ * @returns {Object} 201 si créé, 400 si la demande est refusée.
+ */
 function creerSignalement(req, res) {
     const idUserAuteur = req.user?.idUser;
     const { typeContenu, idContenu, motif, description, details, commentaire } = req.body;
@@ -113,6 +135,14 @@ function creerSignalement(req, res) {
     });
 }
 
+/**
+ * `GET /api/signalements/:idSignalement`
+ *
+ * Renvoie un signalement. Visible par le staff ou par la personne qui l'a créé.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @returns {Object} 200, 403 si pas autorisé, 404 si introuvable.
+ */
 function obtenirSignalement(req, res) {
     const idSignalement = Number(req.params.idSignalement);
     const idUserConnecte = req.user?.idUser;
@@ -139,6 +169,15 @@ function obtenirSignalement(req, res) {
     return res.status(200).json(enrichirSignalement(signalement));
 }
 
+/**
+ * `GET /api/signalements` (staff)
+ *
+ * Liste tous les signalements pour le panneau de modération.
+ * Ceux qui visent le modérateur connecté sont retirés.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @returns {Object[]} 200 avec la liste.
+ */
 function obtenirSignalements(req, res) {
     const signalements = reportService.obtenirSignalements(
         db,
@@ -152,6 +191,14 @@ function obtenirSignalements(req, res) {
     return res.status(200).json(enrichis);
 }
 
+/**
+ * `GET /api/signalements/mes-signalements`
+ *
+ * Signalements envoyés par l'utilisateur connecté (affichés dans les paramètres).
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @returns {Object[]} 200 avec la liste.
+ */
 function obtenirMesSignalements(req, res) {
     const mesSignalements = reportService.obtenirMesSignalements(
         db,
@@ -165,6 +212,15 @@ function obtenirMesSignalements(req, res) {
     return res.status(200).json(enrichis);
 }
 
+/**
+ * `PATCH /api/signalements/:idSignalement/statut` (staff)
+ *
+ * Change le statut d'un signalement. Le modérateur peut joindre un message
+ * pour la personne qui a signalé (enregistré dans reponseModeration).
+ * @param {import('express').Request} req - body : statut (en_attente, traite, rejete), reponseModeration (facultatif)
+ * @param {import('express').Response} res
+ * @returns {Object} 200, 400 si invalide, 403 si le modérateur est lui-même visé.
+ */
 function modifierStatutSignalement(req, res) {
     const idSignalement = Number(req.params.idSignalement);
     const { statut, reponseModeration, message, commentaire } = req.body;

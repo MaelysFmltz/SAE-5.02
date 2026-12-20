@@ -1,5 +1,16 @@
 /**
- * Middleware autorisant l'accès aux administrateurs et au superadmin virtuel.
+ * @file adminMiddleware.js
+ * @description Bloque l'accès aux routes réservées aux administrateurs.
+ * @module middlewares/adminMiddleware
+ */
+
+/**
+ * Laisse passer les admins et le superadmin, sinon répond 403.
+ * Le superadmin est reconnu par l'id -999, le rôle superadmin
+ * ou le pseudo défini dans le .env.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
  */
 function adminMiddleware(req, res, next) {
     const user = req.user;

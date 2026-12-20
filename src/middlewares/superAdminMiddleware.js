@@ -1,6 +1,16 @@
 /**
- * Middleware de vérification des privilèges du Super Administrateur.
- * Vérifie si l'utilisateur connecté correspond aux identifiants stricts définis dans le .env.
+ * @file superAdminMiddleware.js
+ * @description Bloque l'accès aux routes réservées au superadmin.
+ * @module middlewares/superAdminMiddleware
+ */
+
+/**
+ * Laisse passer uniquement le superadmin défini dans le .env
+ * (SUPERADMIN_PSEUDO ou SUPERADMIN_EMAIL).
+ * Répond 401 si personne n'est connecté, 403 sinon.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {import('express').NextFunction} next
  */
 function superAdminMiddleware(req, res, next) {
   try {

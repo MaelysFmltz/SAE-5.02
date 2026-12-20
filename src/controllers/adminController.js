@@ -1,7 +1,22 @@
+/**
+ * @file adminController.js
+ * @description Gestion des comptes depuis le panneau d'administration :
+ * liste, sanctions, rôles et suppression définitive.
+ * @module controllers/adminController
+ */
+
 const db = require('../config/database');
 const userService = require('../services/userService');
 const userModel = require('../models/userModel');
 
+/**
+ * `GET /api/admin/utilisateurs`
+ *
+ * Liste des comptes, sans le superadmin.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @returns {Object[]} 200 avec la liste, 500 en cas d'erreur.
+ */
 function obtenirUtilisateurs(req, res) {
     try {
         const utilisateurs = userService.obtenirUtilisateurs(db);
@@ -12,6 +27,15 @@ function obtenirUtilisateurs(req, res) {
     }
 }
 
+/**
+ * `PATCH /api/admin/utilisateurs/:idUser/statut`
+ *
+ * Suspend, réactive ou supprime un compte.
+ * Le statut « supprime » est réservé aux admins.
+ * @param {import('express').Request} req - body : statut (actif, suspendu, supprime)
+ * @param {import('express').Response} res
+ * @returns {Object} 200, 400 si refusé, 403 si pas assez de droits.
+ */
 function modifierStatutUtilisateur(req, res) {
     const idUser = Number(req.params.idUser);
     const { statut } = req.body;
@@ -49,6 +73,15 @@ function modifierStatutUtilisateur(req, res) {
     });
 }
 
+/**
+ * `PATCH /api/admin/utilisateurs/:idUser/role`
+ *
+ * Change le rôle d'un compte. On ne peut pas changer son propre rôle,
+ * et seul le superadmin peut nommer ou modifier un admin.
+ * @param {import('express').Request} req - body : role (user, moderator, admin)
+ * @param {import('express').Response} res
+ * @returns {Object} 200, 400 si invalide, 403 si interdit, 404 si introuvable.
+ */
 function modifierRoleUtilisateur(req, res) {
     const idUser = Number(req.params.idUser);
     const { role } = req.body;
@@ -91,6 +124,16 @@ function modifierRoleUtilisateur(req, res) {
     });
 }
 
+/**
+ * `DELETE /api/admin/utilisateurs/:idUser`
+ *
+ * Supprime un compte de la base avec ses données.
+ * Impossible sur son propre compte ; un compte admin ne peut être
+ * supprimé que par le superadmin.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @returns {Object} 200, 400, 403, 404 ou 500.
+ */
 function supprimerUtilisateurDefinitif(req, res) {
     const idUser = Number(req.params.idUser);
     const operateur = req.user;

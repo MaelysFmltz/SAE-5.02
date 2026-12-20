@@ -1,5 +1,17 @@
 /**
- * Vérifie si une colonne existe dans une table donnée.
+ * @file reportModel.js
+ * @description Requêtes SQL sur la table Signalement.
+ * Certaines fonctions vérifient d'abord les colonnes présentes,
+ * pour rester compatibles avec les anciennes bases.
+ * @module models/reportModel
+ */
+
+/**
+ * Vérifie si une colonne existe dans une table.
+ * @param {import('better-sqlite3').Database} db
+ * @param {string} table
+ * @param {string} nomColonne
+ * @returns {boolean}
  */
 function colonneExiste(db, table, nomColonne) {
     try {
@@ -11,7 +23,13 @@ function colonneExiste(db, table, nomColonne) {
 }
 
 /**
- * Crée un signalement pour tout type de contenu.
+ * Enregistre un signalement, quel que soit le type de contenu.
+ * @param {import('better-sqlite3').Database} db
+ * @param {number} idUserAuteur
+ * @param {string} typeContenu
+ * @param {number} idContenu
+ * @param {string} motif
+ * @returns {number|bigint} Id du signalement créé.
  */
 function creerSignalement(db, idUserAuteur, typeContenu, idContenu, motif) {
     const requete = db.prepare(`
@@ -35,7 +53,10 @@ function creerSignalement(db, idUserAuteur, typeContenu, idContenu, motif) {
 }
 
 /**
- * Recherche un signalement par son ID.
+ * Signalement par son id, avec le pseudo de son auteur.
+ * @param {import('better-sqlite3').Database} db
+ * @param {number} idSignalement
+ * @returns {Object|undefined}
  */
 function trouverSignalementParId(db, idSignalement) {
     const avecPseudo = colonneExiste(db, 'Utilisateur', 'pseudo');
@@ -59,7 +80,9 @@ function trouverSignalementParId(db, idSignalement) {
 }
 
 /**
- * Récupère tous les signalements pour la modération.
+ * Tous les signalements : ceux en attente d'abord, puis du plus récent au plus ancien.
+ * @param {import('better-sqlite3').Database} db
+ * @returns {Object[]}
  */
 function trouverSignalements(db) {
     const avecPseudo = colonneExiste(db, 'Utilisateur', 'pseudo');
@@ -93,7 +116,10 @@ function trouverSignalements(db) {
 }
 
 /**
- * Récupère les tickets créés par un utilisateur spécifique.
+ * Signalements créés par un utilisateur, du plus récent au plus ancien.
+ * @param {import('better-sqlite3').Database} db
+ * @param {number} idUserAuteur
+ * @returns {Object[]}
  */
 function trouverSignalementsParAuteur(db, idUserAuteur) {
     return db.prepare(`
@@ -105,7 +131,12 @@ function trouverSignalementsParAuteur(db, idUserAuteur) {
 }
 
 /**
- * Vérifie si un utilisateur a déjà signalé ce contenu.
+ * Cherche si l'utilisateur a déjà signalé ce contenu (évite les doublons).
+ * @param {import('better-sqlite3').Database} db
+ * @param {number} idUserAuteur
+ * @param {string} typeContenu
+ * @param {number} idContenu
+ * @returns {Object|undefined}
  */
 function trouverSignalementExistant(db, idUserAuteur, typeContenu, idContenu) {
     return db.prepare(`
@@ -118,7 +149,13 @@ function trouverSignalementExistant(db, idUserAuteur, typeContenu, idContenu) {
 }
 
 /**
- * Met à jour le statut du ticket (compatible schéma standard et étendu).
+ * Met à jour le statut d'un signalement.
+ * Si la base a la colonne idModerateur, enregistre aussi qui l'a traité et quand.
+ * @param {import('better-sqlite3').Database} db
+ * @param {number} idSignalement
+ * @param {string} statut
+ * @param {number|null} [idModerateur=null]
+ * @returns {import('better-sqlite3').RunResult}
  */
 function modifierStatutSignalement(db, idSignalement, statut, idModerateur = null) {
     const supporteModerateur = colonneExiste(db, 'Signalement', 'idModerateur');
@@ -141,7 +178,13 @@ function modifierStatutSignalement(db, idSignalement, statut, idModerateur = nul
 }
 
 /**
- * Récupère l'auteur du contenu signalé selon le type d'entité.
+ * Retrouve l'id de l'auteur du contenu signalé.
+ * Pour un message, le nom de la colonne de l'expéditeur est détecté,
+ * car il a changé selon les versions de la base.
+ * @param {import('better-sqlite3').Database} db
+ * @param {string} typeContenu
+ * @param {number} idContenu
+ * @returns {number|null}
  */
 function trouverAuteurContenu(db, typeContenu, idContenu) {
     try {

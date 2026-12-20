@@ -1,5 +1,17 @@
+/**
+ * @file reportService.js
+ * @description Règles métier des signalements : vérifications avant création,
+ * filtrage pour les modérateurs et changement de statut.
+ * Les fonctions renvoient un objet `{ succes, erreur }` au lieu de lever une erreur.
+ * @module services/reportService
+ */
+
 const reportModel = require('../models/reportModel');
 
+/**
+ * Types de contenu qu'on peut signaler.
+ * @constant {string[]}
+ */
 const TYPES_CONTENU_AUTORISES = [
     'publication',
     'commentaire',
@@ -8,6 +20,19 @@ const TYPES_CONTENU_AUTORISES = [
     'message'
 ];
 
+/**
+ * Vérifie la demande puis enregistre le signalement.
+ *
+ * Refusé si : type inconnu, motif vide ou de plus de 500 caractères,
+ * contenu déjà signalé par la même personne, contenu introuvable,
+ * ou message d'une conversation dont on ne fait pas partie.
+ * @param {import('better-sqlite3').Database} db
+ * @param {number} idUserAuteur - Utilisateur qui signale.
+ * @param {string} typeContenu - publication, commentaire, utilisateur, media ou message.
+ * @param {number} idContenu - Id du contenu signalé.
+ * @param {string} motif - Raison du signalement.
+ * @returns {{succes: boolean, idSignalement?: number, erreur?: string}}
+ */
 function creerSignalement(db, idUserAuteur, typeContenu, idContenu, motif) {
     if (!Number.isInteger(idUserAuteur) || idUserAuteur <= 0) {
         return {
@@ -132,11 +157,26 @@ function creerSignalement(db, idUserAuteur, typeContenu, idContenu, motif) {
     };
 }
 
+/**
+ * Retrouve l'auteur du contenu signalé.
+ * @param {import('better-sqlite3').Database} db
+ * @param {string} typeContenu
+ * @param {number} idContenu
+ * @returns {{idUser: number}|null} null si l'auteur est introuvable.
+ */
 function obtenirUtilisateurCible(db, typeContenu, idContenu) {
     const idUser = reportModel.trouverAuteurContenu(db, typeContenu, idContenu);
     return idUser ? { idUser } : null;
 }
 
+/**
+ * Renvoie un signalement, sauf s'il vise l'utilisateur connecté :
+ * un modérateur ne doit pas voir les signalements qui le concernent.
+ * @param {import('better-sqlite3').Database} db
+ * @param {number} idSignalement
+ * @param {number} idUserConnecte
+ * @returns {Object|null}
+ */
 function obtenirSignalement(db, idSignalement, idUserConnecte) {
     if (!Number.isInteger(idSignalement) || idSignalement <= 0) {
         return null;
@@ -160,6 +200,12 @@ function obtenirSignalement(db, idSignalement, idUserConnecte) {
     return signalement;
 }
 
+/**
+ * Tous les signalements, sans ceux qui visent l'utilisateur connecté.
+ * @param {import('better-sqlite3').Database} db
+ * @param {number} idUserConnecte
+ * @returns {Object[]}
+ */
 function obtenirSignalements(db, idUserConnecte) {
     const signalements = reportModel.trouverSignalements(db);
 
@@ -174,6 +220,12 @@ function obtenirSignalements(db, idUserConnecte) {
     });
 }
 
+/**
+ * Signalements créés par un utilisateur.
+ * @param {import('better-sqlite3').Database} db
+ * @param {number} idUserConnecte
+ * @returns {Object[]} Liste vide si l'id n'est pas valide.
+ */
 function obtenirMesSignalements(db, idUserConnecte) {
     if (!Number.isInteger(idUserConnecte) || idUserConnecte <= 0) {
         return [];
@@ -181,6 +233,15 @@ function obtenirMesSignalements(db, idUserConnecte) {
     return reportModel.trouverSignalementsParAuteur(db, idUserConnecte);
 }
 
+/**
+ * Change le statut d'un signalement.
+ * Refusé (code 403) si le modérateur est lui-même visé par le signalement.
+ * @param {import('better-sqlite3').Database} db
+ * @param {number} idSignalement
+ * @param {string} statut - en_attente, traite ou rejete.
+ * @param {number} idUserConnecte - Modérateur qui traite le signalement.
+ * @returns {{succes: boolean, erreur?: string, code?: number}}
+ */
 function modifierStatutSignalement(db, idSignalement, statut, idUserConnecte) {
     const STATUTS_AUTORISES = ['traite', 'rejete', 'en_attente'];
 

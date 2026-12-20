@@ -1,3 +1,9 @@
+/**
+ * @file blockRoutes.js
+ * @description Routes `/api/blocks` : liste des comptes bloqués, blocage et déblocage.
+ * @module routes/blockRoutes
+ */
+
 const express = require('express');
 const authMiddleware = require('../middlewares/authMiddleware');
 const blockService = require('../services/blockService');
