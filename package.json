@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "jest --runInBand"
+    "test": "jest --runInBand",
+    "docs:build": "npm --prefix documentation ci && npm --prefix documentation run build"
   },
   "engines": {
     "node": ">=24.0.0 <25",

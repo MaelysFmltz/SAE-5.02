@@ -1,4 +1,7 @@
 node_modules
+documentation/node_modules
+documentation/build
+documentation/.docusaurus
 npm-debug.log
 .git
 .gitignore

@@ -12,7 +12,8 @@ const config = {
   },
 
   url: 'https://your-docusaurus-site.example.com',
-  baseUrl: '/',
+  // Le site est servi par Pixora sous /docs (voir src/app.js)
+  baseUrl: '/docs/',
 
   organizationName: 'pixora',
   projectName: 'pixora',
@@ -36,6 +37,8 @@ const config = {
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
         docs: {
+          // Les pages sont directement sous /docs (ex : /docs/intro, /docs/api/...)
+          routeBasePath: '/',
           sidebarPath: './sidebars.js',
         },
         blog: false,
@@ -55,6 +58,9 @@ const config = {
         tsconfig: './tsconfig.json',
         out: 'docs/api',
         cleanOutputDir: true,
+        // Liens « Defined in » vers la branche main plutôt que vers le commit courant :
+        // sinon toutes les pages changent à chaque commit.
+        gitRevision: 'main',
         sidebar: {
           autoConfiguration: true,
           pretty: true,
@@ -98,7 +104,7 @@ const config = {
             items: [
               {
                 label: 'Introduction',
-                to: '/docs/intro',
+                to: '/intro',
               },
             ],
           },

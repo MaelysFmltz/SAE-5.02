@@ -47,6 +47,18 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, '../public')));
 
+// Documentation Docusaurus, générée dans documentation/build par `npm run docs:build`
+// et servie sur /docs (liens « Aide » de la page Paramètres).
+const docsBuildPath = path.join(__dirname, '../documentation/build');
+app.use('/docs', express.static(docsBuildPath));
+app.use('/docs', (req, res) => {
+  const page404 = path.join(docsBuildPath, '404.html');
+  if (require('fs').existsSync(page404)) {
+    return res.status(404).sendFile(page404);
+  }
+  return res.status(404).type('text').send("La documentation n'a pas encore été générée : lancer npm run docs:build.");
+});
+
 // 3. Routes d'affichage des pages (Front)
 
 app.get('/', (req, res) => {
