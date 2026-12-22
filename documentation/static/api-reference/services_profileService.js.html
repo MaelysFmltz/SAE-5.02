@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: services/profileService.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: services/profileService.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>const profileModel = require('../models/profileModel');
+const { validatePseudo, sanitizeText } = require('../utils/validationUtils');
+const postModel = require('../models/postModel');
+const reactionModel = require('../models/reactionModel');
+const postService = require('./postService');
+
+/**
+ * Formate un objet profil pour y adjoindre l'URL d'avatar
+ */
+function formatProfileData(profile) {
+  if (!profile) return null;
+  return {
+    ...profile,
+    avatarUrl: profile.avatarNomMedia ? `/uploads/${profile.avatarNomMedia}` : null
+  };
+}
+
+/**
+ * Récupère les publications d'un utilisateur, avec réactions,
+ * réparties en publications originales / reposts-duos-collages,
+ * en ne gardant que celles visibles par idUserVisiteur (un
+ * propriétaire voit tout, un visiteur uniquement le public,
+ * ses propres publications et celles de ses amis).
+ */
+function getVisiblePublicationsForProfile(idUser, idUserVisiteur) {
+  const isOwner = Number(idUser) === Number(idUserVisiteur);
+
+  const allPosts = postModel.findByUserId(idUser);
+
+  const visiblePosts = isOwner
+    ? allPosts
+    : postService.filtrerPublicationsVisibles(allPosts, idUserVisiteur);
+
+  /*
+   * Un repost/Duo/collage peut rester visible alors que sa publication
+   * d'origine, elle, ne l'est plus pour idUserVisiteur (post redevenu
+   * privé, amitié rompue...) : sans ce masquage, son média/contenu
+   * original resterait exposé via la carte du repost/Duo/collage.
+   */
+  const maskedPosts = postService.masquerOriginauxInvisibles(
+    visiblePosts,
+    idUserVisiteur
+  );
+
+  const idsDejaRepostes = idUserVisiteur
+    ? postModel.findRepostedPubliIds(idUserVisiteur)
+    : new Set();
+
+  const withReactions = maskedPosts.map(publication => {
+    const reactions = reactionModel.getPostReactions(
+      publication.idPubli,
+      idUserVisiteur
+    );
+
+    return {
+      ...publication,
+      likes: reactions.likes,
+      dislikes: reactions.dislikes,
+      userReaction: reactions.userReaction,
+      dejaReposte: idsDejaRepostes.has(publication.idPubli)
+    };
+  });
+
+  return {
+    publications: withReactions.filter(
+      publication => publication.typePublication === 'original'
+    ),
+    reposts: withReactions.filter(publication =>
+      ['repost', 'duo', 'collage'].includes(publication.typePublication)
+    )
+  };
+}
+
+/**
+ * Récupère le profil personnel complet de l'utilisateur connecté
+ */
+async function getMyProfile(idUser) {
+  if (!idUser) {
+    throw new Error('Identifiant utilisateur manquant');
+  }
+
+  const profile = profileModel.getProfileByUserId(idUser);
+  if (!profile) {
+    throw new Error('Profil introuvable');
+  }
+
+  const { publications, reposts } =
+    getVisiblePublicationsForProfile(idUser, idUser);
+
+  return {
+    ...formatProfileData(profile),
+    publications,
+    reposts
+  };
+}
+
+/**
+ * Récupère le profil public d'un utilisateur à partir de son pseudo
+ */
+async function getPublicProfile(pseudo, idUserVisiteur = null) {
+  const cleanPseudo = validatePseudo(pseudo);
+
+  const profile = profileModel.getProfileByPseudo(cleanPseudo);
+  if (!profile) {
+    throw new Error('Utilisateur introuvable');
+  }
+
+  const { publications, reposts } =
+    getVisiblePublicationsForProfile(profile.idUser, idUserVisiteur);
+
+  return {
+    idUser: profile.idUser,
+    pseudo: profile.pseudo,
+    role: profile.role, // Permet d'afficher la pastille modérateur/admin
+    nom: profile.nom,
+    prenom: profile.prenom,
+    bio: profile.bio,
+    idMedia: profile.idMedia,
+    avatarUrl: profile.avatarNomMedia ? `/uploads/${profile.avatarNomMedia}` : null,
+    publications,
+    reposts
+  };
+}
+
+/**
+ * Met à jour les informations du profil de l'utilisateur connecté
+ */
+async function updateMyProfile(idUser, data) {
+  if (!idUser) {
+    throw new Error('Action non autorisée');
+  }
+
+  // Sanitisation contre le XSS stocké et normalisation
+  const cleanNom = data.nom ? sanitizeText(String(data.nom)) : null;
+  const cleanPrenom = data.prenom ? sanitizeText(String(data.prenom)) : null;
+  const cleanBio = data.bio ? sanitizeText(String(data.bio)) : null;
+
+  const nom = cleanNom &amp;&amp; cleanNom.length > 0 ? cleanNom : null;
+  const prenom = cleanPrenom &amp;&amp; cleanPrenom.length > 0 ? cleanPrenom : null;
+  const bio = cleanBio &amp;&amp; cleanBio.length > 0 ? cleanBio : null;
+
+  if (nom &amp;&amp; nom.length > 50) {
+    throw new Error('Le nom ne peut pas dépasser 50 caractères');
+  }
+
+  if (prenom &amp;&amp; prenom.length > 50) {
+    throw new Error('Le prénom ne peut pas dépasser 50 caractères');
+  }
+
+  if (bio &amp;&amp; bio.length > 300) {
+    throw new Error('La bio ne peut pas dépasser 300 caractères');
+  }
+
+  profileModel.updateProfile(idUser, { nom, prenom, bio });
+
+  const updatedProfile = profileModel.getProfileByUserId(idUser);
+  return formatProfileData(updatedProfile);
+}
+
+/**
+ * Définit (ou remplace) la photo de profil de l'utilisateur.
+ * Retourne le nom du fichier précédent (à supprimer sur le
+ * disque par l'appelant), ou null s'il n'y en avait pas.
+ */
+async function updateAvatar(idUser, nomMedia, typeMedia) {
+  if (!idUser) {
+    throw new Error('Action non autorisée');
+  }
+
+  const ancienAvatar = profileModel.getAvatarMedia(idUser);
+
+  profileModel.setAvatar(idUser, nomMedia, typeMedia);
+
+  return ancienAvatar ? ancienAvatar.nomMedia : null;
+}
+
+module.exports = {
+  getMyProfile,
+  getPublicProfile,
+  updateMyProfile,
+  updateAvatar
+};</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-config_database.html">config/database</a></li><li><a href="module-controllers_conversationController.html">controllers/conversationController</a></li><li><a href="module-controllers_messageController.html">controllers/messageController</a></li><li><a href="module-db.html">db</a></li><li><a href="module-models_conversationMemberModel.html">models/conversationMemberModel</a></li><li><a href="module-models_conversationModel.html">models/conversationModel</a></li><li><a href="module-models_messageModel.html">models/messageModel</a></li><li><a href="module-models_messageReactionModel.html">models/messageReactionModel</a></li><li><a href="module-routes_conversationRoutes.html">routes/conversationRoutes</a></li><li><a href="module-routes_messageRoutes.html">routes/messageRoutes</a></li><li><a href="module-services_conversationService.html">services/conversationService</a></li><li><a href="module-services_messageService.html">services/messageService</a></li></ul><h3>Global</h3><ul><li><a href="global.html#adminMiddleware">adminMiddleware</a></li><li><a href="global.html#afficherPageRecherche">afficherPageRecherche</a></li><li><a href="global.html#apiRecherche">apiRecherche</a></li><li><a href="global.html#apiSuggestionsHashtags">apiSuggestionsHashtags</a></li><li><a href="global.html#apiTendances">apiTendances</a></li><li><a href="global.html#associerHashtagsPubli">associerHashtagsPubli</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#blockUser">blockUser</a></li><li><a href="global.html#bloquerUtilisateur">bloquerUtilisateur</a></li><li><a href="global.html#colonneExiste">colonneExiste</a></li><li><a href="global.html#construireLien">construireLien</a></li><li><a href="global.html#construireTexte">construireTexte</a></li><li><a href="global.html#countUnreadGroups">countUnreadGroups</a></li><li><a href="global.html#countUnreadMessageConversations">countUnreadMessageConversations</a></li><li><a href="global.html#countUnreadMessages">countUnreadMessages</a></li><li><a href="global.html#createCollage">createCollage</a></li><li><a href="global.html#createDuo">createDuo</a></li><li><a href="global.html#createMediaPost">createMediaPost</a></li><li><a href="global.html#createNotification">createNotification</a></li><li><a href="global.html#createProfile">createProfile</a></li><li><a href="global.html#createPublication">createPublication</a></li><li><a href="global.html#createRepost">createRepost</a></li><li><a href="global.html#creerNotification">creerNotification</a></li><li><a href="global.html#creerSignalement">creerSignalement</a></li><li><a href="global.html#db">db</a></li><li><a href="global.html#debloquerUtilisateur">debloquerUtilisateur</a></li><li><a href="global.html#deletePostByIdAndUser">deletePostByIdAndUser</a></li><li><a href="global.html#deleteRepost">deleteRepost</a></li><li><a href="global.html#deleteUploadedFile">deleteUploadedFile</a></li><li><a href="global.html#erreurMetier">erreurMetier</a></li><li><a href="global.html#erreurValidation">erreurValidation</a></li><li><a href="global.html#escapeHtml">escapeHtml</a></li><li><a href="global.html#escapeLike">escapeLike</a></li><li><a href="global.html#estBloque">estBloque</a></li><li><a href="global.html#estClientApiModerne">estClientApiModerne</a></li><li><a href="global.html#exists">exists</a></li><li><a href="global.html#existsUnread">existsUnread</a></li><li><a href="global.html#express">express</a></li><li><a href="global.html#extractHashtags">extractHashtags</a></li><li><a href="global.html#findAllPostsWithMedia">findAllPostsWithMedia</a></li><li><a href="global.html#findAuthor">findAuthor</a></li><li><a href="global.html#findById">findById</a></li><li><a href="global.html#findByUserId">findByUserId</a></li><li><a href="global.html#findOrCreateHashtag">findOrCreateHashtag</a></li><li><a href="global.html#findPostById">findPostById</a></li><li><a href="global.html#findPostsByUserId">findPostsByUserId</a></li><li><a href="global.html#findRemixChain">findRemixChain</a></li><li><a href="global.html#findRepost">findRepost</a></li><li><a href="global.html#findRepostedPubliIds">findRepostedPubliIds</a></li><li><a href="global.html#findWithOriginal">findWithOriginal</a></li><li><a href="global.html#formatProfileData">formatProfileData</a></li><li><a href="global.html#getAvatarMedia">getAvatarMedia</a></li><li><a href="global.html#getBlockedUsers">getBlockedUsers</a></li><li><a href="global.html#getCommentAuthor">getCommentAuthor</a></li><li><a href="global.html#getCommentInfo">getCommentInfo</a></li><li><a href="global.html#getGroupedByUser">getGroupedByUser</a></li><li><a href="global.html#getMessageAuthorIfVisible">getMessageAuthorIfVisible</a></li><li><a href="global.html#getMyNotifications">getMyNotifications</a></li><li><a href="global.html#getMyProfile">getMyProfile</a></li><li><a href="global.html#getProfileByPseudo">getProfileByPseudo</a></li><li><a href="global.html#getProfileByUserId">getProfileByUserId</a></li><li><a href="global.html#getPublicProfile">getPublicProfile</a></li><li><a href="global.html#getPublicationAuthor">getPublicationAuthor</a></li><li><a href="global.html#getPublicationsByHashtag">getPublicationsByHashtag</a></li><li><a href="global.html#getTendances">getTendances</a></li><li><a href="global.html#getVisiblePublicationsForProfile">getVisiblePublicationsForProfile</a></li><li><a href="global.html#handleAuthError">handleAuthError</a></li><li><a href="global.html#isCommentLikedBy">isCommentLikedBy</a></li><li><a href="global.html#isEnabled">isEnabled</a></li><li><a href="global.html#isHtmlRequest">isHtmlRequest</a></li><li><a href="global.html#isLikedBy">isLikedBy</a></li><li><a href="global.html#isRealJPEG">isRealJPEG</a></li><li><a href="global.html#linkifyHashtags">linkifyHashtags</a></li><li><a href="global.html#listerBloques">listerBloques</a></li><li><a href="global.html#markAllAsRead">markAllAsRead</a></li><li><a href="global.html#markAsRead">markAsRead</a></li><li><a href="global.html#markGroupAsRead">markGroupAsRead</a></li><li><a href="global.html#modifierStatutSignalement">modifierStatutSignalement</a></li><li><a href="global.html#notificationModel">notificationModel</a></li><li><a href="global.html#notificationService">notificationService</a></li><li><a href="global.html#notifierCommentaire">notifierCommentaire</a></li><li><a href="global.html#notifierLike">notifierLike</a></li><li><a href="global.html#notifierLikeCommentaire">notifierLikeCommentaire</a></li><li><a href="global.html#notifierReactionMessage">notifierReactionMessage</a></li><li><a href="global.html#obtenirPublicationsParHashtag">obtenirPublicationsParHashtag</a></li><li><a href="global.html#obtenirTendances">obtenirTendances</a></li><li><a href="global.html#rechercherTout">rechercherTout</a></li><li><a href="global.html#redirectToLogin">redirectToLogin</a></li><li><a href="global.html#repondreErreur">repondreErreur</a></li><li><a href="global.html#resolveDb">resolveDb</a></li><li><a href="global.html#resolveMediaSource">resolveMediaSource</a></li><li><a href="global.html#searchHashtags">searchHashtags</a></li><li><a href="global.html#setAvatar">setAvatar</a></li><li><a href="global.html#setEnabled">setEnabled</a></li><li><a href="global.html#sontBloques">sontBloques</a></li><li><a href="global.html#superAdminMiddleware">superAdminMiddleware</a></li><li><a href="global.html#supprimerPublication">supprimerPublication</a></li><li><a href="global.html#traiterHashtagsPublication">traiterHashtagsPublication</a></li><li><a href="global.html#trouverAuteurContenu">trouverAuteurContenu</a></li><li><a href="global.html#trouverAuteurOriginal">trouverAuteurOriginal</a></li><li><a href="global.html#trouverSignalementExistant">trouverSignalementExistant</a></li><li><a href="global.html#trouverSignalementParId">trouverSignalementParId</a></li><li><a href="global.html#trouverSignalements">trouverSignalements</a></li><li><a href="global.html#trouverSignalementsParAuteur">trouverSignalementsParAuteur</a></li><li><a href="global.html#unblockUser">unblockUser</a></li><li><a href="global.html#updateAvatar">updateAvatar</a></li><li><a href="global.html#updateCaption">updateCaption</a></li><li><a href="global.html#updateCommentsEnabled">updateCommentsEnabled</a></li><li><a href="global.html#updateMyProfile">updateMyProfile</a></li><li><a href="global.html#updateProfile">updateProfile</a></li><li><a href="global.html#validateEditedImage">validateEditedImage</a></li><li><a href="global.html#validateEditedVideo">validateEditedVideo</a></li><li><a href="global.html#validateMediaFile">validateMediaFile</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Tue Dec 22 2026 20:00:06 GMT+0100 (heure normale d’Europe centrale)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

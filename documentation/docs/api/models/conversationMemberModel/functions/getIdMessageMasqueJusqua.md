@@ -2,7 +2,7 @@
 
 > **getIdMessageMasqueJusqua**(`idConversation`, `idUser`): `number`
 
-Defined in: [models/conversationMemberModel.js:135](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/models/conversationMemberModel.js#L135)
+Defined in: [models/conversationMemberModel.js:135](https://github.com/MaelysFmltz/SAE-5.02/blob/afb3703496107f551593834b6e9d13723308e070/src/models/conversationMemberModel.js#L135)
 
 Identifiant du dernier message effacé par ce membre (0 si aucun).
 

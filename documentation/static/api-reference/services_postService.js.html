@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: services/postService.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: services/postService.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>const db = require('../config/database');
+const postModel = require('../models/postModel');
+const userModel = require('../models/userModel');
+const reactionModel = require('../models/reactionModel');
+
+function validerContenuPublication(contenuPub) {
+    if (typeof contenuPub !== 'string') {
+        throw new Error('Le contenu de la publication doit être une chaîne de caractères');
+    }
+
+    const contenu = contenuPub.trim();
+
+    if (contenu.length === 0) {
+        throw new Error('Le contenu de la publication ne peut pas être vide');
+    }
+
+    if (contenu.length > 5000) {
+        throw new Error('Le contenu de la publication ne peut pas dépasser 5000 caractères');
+    }
+
+    return contenu;
+}
+
+// ================================
+// FONCTIONS MODÉRATION / SIGNALEMENT
+// ================================
+
+function obtenirAuteurOriginal(dbInstance, idPubli) {
+    const database = dbInstance || db;
+    if (!Number.isInteger(idPubli) || idPubli &lt;= 0) {
+        return null;
+    }
+    return postModel.trouverAuteurOriginal(database, idPubli);
+}
+
+function supprimerPublication(dbInstance, idPubli) {
+    const database = dbInstance || db;
+    if (!Number.isInteger(idPubli) || idPubli &lt;= 0) {
+        return {
+            succes: false,
+            erreur: 'Identifiant de publication invalide'
+        };
+    }
+
+    const publication = database.prepare(`
+        SELECT idPubli
+        FROM Publication
+        WHERE idPubli = ?
+    `).get(idPubli);
+
+    if (!publication) {
+        return {
+            succes: false,
+            erreur: 'Publication introuvable'
+        };
+    }
+
+    postModel.supprimerPublication(database, idPubli);
+
+    return {
+        succes: true
+    };
+}
+
+// ================================
+// VISIBILITÉ &amp; BLOCAGE
+// ================================
+
+function tableExiste(database, nomTable) {
+    try {
+        const row = database.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name = ?").get(nomTable);
+        return !!row;
+    } catch {
+        return false;
+    }
+}
+
+function sontBloques(dbInstance, idUser1, idUser2) {
+    if (!idUser1 || !idUser2) return false;
+    const database = dbInstance || db;
+    if (!tableExiste(database, 'Blocage')) return false;
+
+    try {
+        const blocage = database.prepare(`
+            SELECT 1 FROM Blocage
+            WHERE (idUserBloqueur = ? AND idUserBloque = ?)
+               OR (idUserBloqueur = ? AND idUserBloque = ?)
+        `).get(idUser1, idUser2, idUser2, idUser1);
+
+        return !!blocage;
+    } catch {
+        return false;
+    }
+}
+
+function sontAmis(dbInstance, idUser1, idUser2) {
+    const database = dbInstance || db;
+    const resultat = database.prepare(`
+        SELECT COUNT(*) AS nombre
+        FROM Abonnement a1
+        JOIN Abonnement a2
+            ON a1.idUserAbonne = a2.idUserSuivi
+            AND a1.idUserSuivi = a2.idUserAbonne
+        WHERE a1.idUserAbonne = ?
+        AND a1.idUserSuivi = ?
+    `).get(idUser1, idUser2);
+
+    return resultat.nombre > 0;
+}
+
+function peutVoirPublication(dbInstance, idPubli, idUser) {
+    const database = dbInstance || db;
+    const publication = database.prepare(`
+        SELECT idUser, visibilite
+        FROM Publication
+        WHERE idPubli = ?
+    `).get(idPubli);
+
+    if (!publication) return false;
+
+    // Si l'un a bloqué l'autre, la publication est invisible
+    if (idUser &amp;&amp; sontBloques(database, publication.idUser, idUser)) {
+        return false;
+    }
+
+    if (publication.visibilite === 1) return true;
+    if (publication.idUser === idUser) return true;
+
+    return sontAmis(database, publication.idUser, idUser);
+}
+
+function modifierVisibilite(dbInstance, idPubli, idUser, nouvelleVisibilite) {
+    const database = dbInstance || db;
+    if (nouvelleVisibilite !== 0 &amp;&amp; nouvelleVisibilite !== 1) {
+        return false;
+    }
+
+    const publication = database.prepare(`
+        SELECT idUser
+        FROM Publication
+        WHERE idPubli = ?
+    `).get(idPubli);
+
+    if (!publication) return false;
+    if (publication.idUser !== idUser) return false;
+
+    database.prepare(`
+        UPDATE Publication
+        SET visibilite = ?
+        WHERE idPubli = ?
+    `).run(nouvelleVisibilite, idPubli);
+
+    return true;
+}
+
+function filtrerPublicationsVisibles(publications, idUserVisiteur) {
+    const visiteur = idUserVisiteur ? Number(idUserVisiteur) : null;
+
+    return publications.filter((post) => {
+        if (visiteur &amp;&amp; sontBloques(db, post.idUser, visiteur)) {
+            return false;
+        }
+        if (Number(post.visibilite) === 1) return true;
+        if (!visiteur) return false;
+        if (Number(post.idUser) === visiteur) return true;
+
+        return sontAmis(db, post.idUser, visiteur);
+    });
+}
+
+function masquerOriginalSiInvisible(publication, idUser) {
+    if (
+        !publication.originalIdPubli ||
+        peutVoirPublication(db, publication.originalIdPubli, idUser)
+    ) {
+        return publication;
+    }
+
+    return {
+        ...publication,
+        idPubliPartagee: null,
+        originalIdPubli: null,
+        originalIdUser: null,
+        originalContenuPub: null,
+        originalVisibilite: null,
+        originalTypePublication: null,
+        originalNomMedia: null,
+        originalTypeMedia: null,
+        auteurOriginalPseudo: null
+    };
+}
+
+function masquerOriginauxInvisibles(publications, idUser) {
+    return publications.map((publication) =>
+        masquerOriginalSiInvisible(publication, idUser)
+    );
+}
+
+// ================================
+// PUBLICATIONS PHOTO / VIDÉO
+// ================================
+
+function createMediaPost(
+    idUser,
+    contenuPub,
+    visibilite,
+    nomMedia,
+    typeMedia,
+    commentairesActifs = 1
+) {
+    return postModel.createMediaPost(
+        idUser,
+        contenuPub,
+        visibilite,
+        nomMedia,
+        typeMedia,
+        commentairesActifs
+    );
+}
+
+function getAllPosts(idUserVisiteur) {
+    const posts = postModel.findAllPostsWithMedia();
+    return filtrerPublicationsVisibles(posts, idUserVisiteur);
+}
+
+function getUserPosts(idUser, idUserVisiteur) {
+    if (!idUser) {
+        throw new Error('Identifiant utilisateur manquant');
+    }
+
+    if (idUserVisiteur &amp;&amp; sontBloques(db, idUser, idUserVisiteur)) {
+        return [];
+    }
+
+    const posts = postModel.findPostsByUserId(idUser);
+    return filtrerPublicationsVisibles(posts, idUserVisiteur);
+}
+
+function deletePost(idPubli, idUser) {
+    if (!idPubli || !idUser) {
+        throw new Error('Identifiants de publication invalides');
+    }
+
+    const medias = postModel.deletePostByIdAndUser(idPubli, idUser);
+
+    if (!medias) {
+        const error = new Error('Publication introuvable ou non autorisée');
+        error.status = 403;
+        throw error;
+    }
+
+    return medias;
+}
+
+// ================================
+// PUBLICATIONS CLASSIQUES
+// ================================
+
+function createPublication(
+    idUser,
+    contenuPub,
+    visibilite = 1,
+    idPubliPartagee = null,
+    commentairesActifs = 1
+) {
+    contenuPub = validerContenuPublication(contenuPub);
+
+    const user = userModel.findById(idUser);
+    if (!user) {
+        throw new Error('Utilisateur introuvable');
+    }
+
+    if (visibilite !== 0 &amp;&amp; visibilite !== 1) {
+        throw new Error('Visibilité invalide');
+    }
+    if (commentairesActifs !== 0 &amp;&amp; commentairesActifs !== 1) {
+        throw new Error('Paramètre de commentaires invalide');
+    }
+
+    if (idPubliPartagee !== null) {
+        const publicationOriginale = postModel.findById(idPubliPartagee);
+        if (!publicationOriginale) {
+            throw new Error('Publication originale introuvable');
+        }
+
+        if (!peutVoirPublication(db, idPubliPartagee, idUser)) {
+            throw new Error('Vous ne pouvez pas repartager cette publication');
+        }
+    }
+
+    return postModel.createPublication(
+        idUser,
+        contenuPub,
+        visibilite,
+        idPubliPartagee,
+        idPubliPartagee ? 'repost' : 'original',
+        commentairesActifs
+    );
+}
+
+function createRepost(
+    idUser,
+    idPubliPartagee,
+    visibilite = 1
+) {
+    const user = userModel.findById(idUser);
+    if (!user) {
+        throw new Error('Utilisateur introuvable');
+    }
+
+    const publicationOriginale = postModel.findById(idPubliPartagee);
+    if (!publicationOriginale) {
+        throw new Error('Publication originale introuvable');
+    }
+
+    if (visibilite !== 0 &amp;&amp; visibilite !== 1) {
+        throw new Error('Visibilité invalide');
+    }
+
+    if (!peutVoirPublication(db, idPubliPartagee, idUser)) {
+        throw new Error('Vous ne pouvez pas repartager cette publication');
+    }
+
+    return postModel.createRepost(
+        idUser,
+        idPubliPartagee,
+        visibilite
+    );
+}
+
+function toggleRepost(idUser, idPubliPartagee, visibilite = 1) {
+    const repostExistant = postModel.findRepost(idUser, idPubliPartagee);
+
+    if (repostExistant) {
+        postModel.deleteRepost(idUser, idPubliPartagee);
+        return {
+            reposted: false,
+            publication: null
+        };
+    }
+
+    return {
+        reposted: true,
+        publication: createRepost(idUser, idPubliPartagee, visibilite)
+    };
+}
+
+function getPublication(idPubli) {
+    const publication = postModel.findWithOriginal(idPubli);
+    if (!publication) {
+        throw new Error('Publication introuvable');
+    }
+    return publication;
+}
+
+function getPublicationForUser(idPubli, idUser) {
+    const publication = postModel.findWithOriginal(idPubli);
+    if (!publication) {
+        throw new Error('Publication introuvable');
+    }
+
+    if (!peutVoirPublication(db, idPubli, idUser)) {
+        throw new Error('Vous n’avez pas accès à cette publication');
+    }
+
+    const dejaReposte = idUser
+        ? postModel.findRepostedPubliIds(idUser).has(publication.idPubli)
+        : false;
+
+    return {
+        ...masquerOriginalSiInvisible(publication, idUser),
+        dejaReposte
+    };
+}
+
+function createDuo(
+    idUser,
+    idPubliOriginale,
+    contenuPub,
+    visibilite = 1,
+    nomMedia = null,
+    typeMedia = null,
+    commentairesActifs = 1
+) {
+    const user = userModel.findById(idUser);
+    if (!user) {
+        throw new Error('Utilisateur introuvable');
+    }
+
+    const publicationOriginale = postModel.findById(idPubliOriginale);
+    if (!publicationOriginale) {
+        throw new Error('Publication originale introuvable');
+    }
+
+    if (visibilite !== 0 &amp;&amp; visibilite !== 1) {
+        throw new Error('Visibilité invalide');
+    }
+
+    if (!peutVoirPublication(db, idPubliOriginale, idUser)) {
+        throw new Error('Vous ne pouvez pas créer un Duo avec cette publication');
+    }
+
+    const idPubliMedia = postModel.resolveMediaSource(idPubliOriginale);
+    if (!idPubliMedia) {
+        throw new Error('Un Duo ne peut être créé qu’à partir d’une publication contenant une photo ou une vidéo');
+    }
+
+    if (idPubliMedia !== idPubliOriginale &amp;&amp; !peutVoirPublication(db, idPubliMedia, idUser)) {
+        throw new Error('Vous ne pouvez pas créer un Duo avec cette publication');
+    }
+
+    if (!nomMedia || !typeMedia) {
+        throw new Error('Ajoutez votre propre photo ou vidéo pour créer un Duo');
+    }
+
+    return postModel.createDuo(
+        idUser,
+        idPubliMedia,
+        contenuPub,
+        visibilite,
+        nomMedia,
+        typeMedia,
+        commentairesActifs
+    );
+}
+
+function createCollage(
+    idUser,
+    idPubliOriginale,
+    contenuPub,
+    visibilite = 1,
+    nomMedia = null,
+    typeMedia = null,
+    commentairesActifs = 1
+) {
+    const user = userModel.findById(idUser);
+    if (!user) {
+        throw new Error('Utilisateur introuvable');
+    }
+
+    const publicationOriginale = postModel.findById(idPubliOriginale);
+    if (!publicationOriginale) {
+        throw new Error('Publication originale introuvable');
+    }
+
+    if (visibilite !== 0 &amp;&amp; visibilite !== 1) {
+        throw new Error('Visibilité invalide');
+    }
+
+    if (!peutVoirPublication(db, idPubliOriginale, idUser)) {
+        throw new Error('Vous ne pouvez pas créer un collage avec cette publication');
+    }
+
+    const idPubliMedia = postModel.resolveMediaSource(idPubliOriginale);
+    const mediaOriginal = idPubliMedia &amp;&amp; postModel.findPostById(idPubliMedia);
+
+    if (!mediaOriginal || mediaOriginal.typeMedia !== 'video') {
+        throw new Error('Un collage ne peut être créé qu’à partir d’une publication contenant une vidéo');
+    }
+
+    if (idPubliMedia !== idPubliOriginale &amp;&amp; !peutVoirPublication(db, idPubliMedia, idUser)) {
+        throw new Error('Vous ne pouvez pas créer un collage avec cette publication');
+    }
+
+    if (!nomMedia || typeMedia !== 'video') {
+        throw new Error('Ajoutez votre propre vidéo pour créer un collage');
+    }
+
+    return postModel.createCollage(
+        idUser,
+        idPubliMedia,
+        contenuPub,
+        visibilite,
+        nomMedia,
+        typeMedia,
+        commentairesActifs
+    );
+}
+
+function getRemixChainForUser(idPubli, idUser) {
+    const chain = postModel.findRemixChain(idPubli);
+    if (chain.length === 0) {
+        throw new Error('Publication introuvable');
+    }
+
+    const chainAccessible = chain.filter(publication =>
+        peutVoirPublication(db, publication.idPubli, idUser)
+    );
+
+    if (chainAccessible.length === 0) {
+        throw new Error('Vous n’avez pas accès à cette publication');
+    }
+
+    return chainAccessible;
+}
+
+function getFeedForUser(idUser) {
+    const hasBlocage = tableExiste(db, 'Blocage');
+    const clauseBlocage = hasBlocage ? `
+        WHERE p.idUser NOT IN (
+            SELECT idUserBloque FROM Blocage WHERE idUserBloqueur = ?
+            UNION
+            SELECT idUserBloqueur FROM Blocage WHERE idUserBloque = ?
+        )
+    ` : '';
+
+    const sql = `
+        SELECT
+            p.idPubli,
+            p.idUser,
+            (
+                SELECT COUNT(*)
+                FROM Commentaire c
+                WHERE c.idPubli = p.idPubli
+            ) AS nombreCommentaires,
+            p.contenuPub,
+            p.visibilite,
+            p.idPubliPartagee,
+            p.typePublication,
+            p.datePubli,
+            p.dateModif,
+            p.commentairesActifs,
+
+            u.pseudo AS auteurPseudo,
+            (
+                SELECT am.nomMedia
+                FROM Profil ap
+                JOIN Media am ON am.idMedia = ap.idMedia
+                WHERE ap.idUser = p.idUser
+                LIMIT 1
+            ) AS auteurAvatarNomMedia,
+
+            m.nomMedia,
+            m.typeMedia,
+
+            original.idPubli AS originalIdPubli,
+            original.idUser AS originalIdUser,
+            original.contenuPub AS originalContenuPub,
+            original.visibilite AS originalVisibilite,
+            original.typePublication AS originalTypePublication,
+
+            om.nomMedia AS originalNomMedia,
+            om.typeMedia AS originalTypeMedia,
+
+            originalUser.pseudo AS auteurOriginalPseudo
+
+        FROM Publication p
+
+        JOIN Utilisateur u
+            ON p.idUser = u.idUser
+
+        LEFT JOIN Media m
+            ON m.idPubli = p.idPubli
+
+        LEFT JOIN Publication original
+            ON p.idPubliPartagee = original.idPubli
+
+        LEFT JOIN Utilisateur originalUser
+            ON original.idUser = originalUser.idUser
+
+        LEFT JOIN Media om
+            ON om.idPubli = original.idPubli
+
+        ${clauseBlocage}
+
+        ORDER BY p.datePubli DESC
+    `;
+
+    const publications = hasBlocage ? db.prepare(sql).all(idUser, idUser) : db.prepare(sql).all();
+    const idsDejaRepostes = postModel.findRepostedPubliIds(idUser);
+
+    return publications
+        .filter(publication =>
+            peutVoirPublication(
+                db,
+                publication.idPubli,
+                idUser
+            )
+        )
+        .map(publication => {
+            publication = masquerOriginalSiInvisible(publication, idUser);
+
+            const reactions = reactionModel.getPostReactions(
+                publication.idPubli,
+                idUser
+            );
+
+            return {
+                ...publication,
+                likes: reactions.likes,
+                dislikes: reactions.dislikes,
+                userReaction: reactions.userReaction,
+                dejaReposte: idsDejaRepostes.has(publication.idPubli)
+            };
+        });
+}
+
+/** Erreur « métier » dont le message peut être renvoyé tel quel au client. */
+function erreurMetier(message, status = 400) {
+    const err = new Error(message);
+    err.status = status;
+    err.estValidation = true;
+    return err;
+}
+
+function modifierLegendePublication(idPubli, idUser, contenuPub) {
+    if (!Number.isInteger(idPubli) || idPubli &lt;= 0) {
+        throw erreurMetier('Identifiant de publication invalide');
+    }
+    if (contenuPub !== null &amp;&amp; typeof contenuPub !== 'string') {
+        throw erreurMetier('La légende doit être une chaîne de caractères');
+    }
+    if (typeof contenuPub === 'string' &amp;&amp; contenuPub.length > 5000) {
+        throw erreurMetier('La légende ne peut pas dépasser 5000 caractères');
+    }
+
+    // Supprimer la légende d'une publication texte seule la laisserait vide
+    if (contenuPub === null || contenuPub === '') {
+        const publication = postModel.findById(idPubli);
+        if (publication &amp;&amp; Number(publication.idUser) === Number(idUser) &amp;&amp; !publication.idPubliPartagee) {
+            const media = db.prepare('SELECT 1 FROM Media WHERE idPubli = ? LIMIT 1').get(idPubli);
+            if (!media) {
+                throw erreurMetier('Une publication sans média doit garder un texte');
+            }
+        }
+    }
+
+    const result = postModel.updateCaption(idPubli, idUser, contenuPub);
+    if (!result.changes) {
+        const exists = postModel.findById(idPubli);
+        if (!exists) throw erreurMetier('Publication introuvable', 404);
+        throw erreurMetier('Vous ne pouvez pas modifier cette publication', 403);
+    }
+    const updated = postModel.findById(idPubli);
+    return { idPubli, contenuPub, dateModif: updated?.dateModif || null };
+}
+
+function modifierEtatCommentaires(idPubli, idUser, enabled) {
+    if (!Number.isInteger(idPubli) || idPubli &lt;= 0) {
+        throw erreurMetier('Identifiant de publication invalide');
+    }
+    if (typeof enabled !== 'boolean') {
+        throw erreurMetier('État des commentaires invalide');
+    }
+
+    const result = postModel.updateCommentsEnabled(idPubli, idUser, enabled);
+    if (!result.changes) {
+        const exists = postModel.findById(idPubli);
+        if (!exists) throw erreurMetier('Publication introuvable', 404);
+        throw erreurMetier('Vous ne pouvez pas modifier cette publication', 403);
+    }
+    return { idPubli, commentairesActifs: enabled ? 1 : 0 };
+}
+
+module.exports = {
+    // Modération / Signalement
+    obtenirAuteurOriginal,
+    supprimerPublication,
+
+    // Visibilité
+    sontAmis,
+    peutVoirPublication,
+    modifierVisibilite,
+    filtrerPublicationsVisibles,
+    masquerOriginalSiInvisible,
+    masquerOriginauxInvisibles,
+
+    // Publications classiques
+    createPublication,
+    createRepost,
+    toggleRepost,
+    getPublication,
+    getPublicationForUser,
+    createDuo,
+    createCollage,
+    getRemixChainForUser,
+    getFeedForUser,
+
+    // Photos / vidéos
+    createMediaPost,
+    modifierLegendePublication,
+    modifierEtatCommentaires,
+    getAllPosts,
+    getUserPosts,
+    deletePost
+};</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-config_database.html">config/database</a></li><li><a href="module-controllers_conversationController.html">controllers/conversationController</a></li><li><a href="module-controllers_messageController.html">controllers/messageController</a></li><li><a href="module-db.html">db</a></li><li><a href="module-models_conversationMemberModel.html">models/conversationMemberModel</a></li><li><a href="module-models_conversationModel.html">models/conversationModel</a></li><li><a href="module-models_messageModel.html">models/messageModel</a></li><li><a href="module-models_messageReactionModel.html">models/messageReactionModel</a></li><li><a href="module-routes_conversationRoutes.html">routes/conversationRoutes</a></li><li><a href="module-routes_messageRoutes.html">routes/messageRoutes</a></li><li><a href="module-services_conversationService.html">services/conversationService</a></li><li><a href="module-services_messageService.html">services/messageService</a></li></ul><h3>Global</h3><ul><li><a href="global.html#adminMiddleware">adminMiddleware</a></li><li><a href="global.html#afficherPageRecherche">afficherPageRecherche</a></li><li><a href="global.html#apiRecherche">apiRecherche</a></li><li><a href="global.html#apiSuggestionsHashtags">apiSuggestionsHashtags</a></li><li><a href="global.html#apiTendances">apiTendances</a></li><li><a href="global.html#associerHashtagsPubli">associerHashtagsPubli</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#blockUser">blockUser</a></li><li><a href="global.html#bloquerUtilisateur">bloquerUtilisateur</a></li><li><a href="global.html#colonneExiste">colonneExiste</a></li><li><a href="global.html#construireLien">construireLien</a></li><li><a href="global.html#construireTexte">construireTexte</a></li><li><a href="global.html#countUnreadGroups">countUnreadGroups</a></li><li><a href="global.html#countUnreadMessageConversations">countUnreadMessageConversations</a></li><li><a href="global.html#countUnreadMessages">countUnreadMessages</a></li><li><a href="global.html#createCollage">createCollage</a></li><li><a href="global.html#createDuo">createDuo</a></li><li><a href="global.html#createMediaPost">createMediaPost</a></li><li><a href="global.html#createNotification">createNotification</a></li><li><a href="global.html#createProfile">createProfile</a></li><li><a href="global.html#createPublication">createPublication</a></li><li><a href="global.html#createRepost">createRepost</a></li><li><a href="global.html#creerNotification">creerNotification</a></li><li><a href="global.html#creerSignalement">creerSignalement</a></li><li><a href="global.html#db">db</a></li><li><a href="global.html#debloquerUtilisateur">debloquerUtilisateur</a></li><li><a href="global.html#deletePostByIdAndUser">deletePostByIdAndUser</a></li><li><a href="global.html#deleteRepost">deleteRepost</a></li><li><a href="global.html#deleteUploadedFile">deleteUploadedFile</a></li><li><a href="global.html#erreurMetier">erreurMetier</a></li><li><a href="global.html#erreurValidation">erreurValidation</a></li><li><a href="global.html#escapeHtml">escapeHtml</a></li><li><a href="global.html#escapeLike">escapeLike</a></li><li><a href="global.html#estBloque">estBloque</a></li><li><a href="global.html#estClientApiModerne">estClientApiModerne</a></li><li><a href="global.html#exists">exists</a></li><li><a href="global.html#existsUnread">existsUnread</a></li><li><a href="global.html#express">express</a></li><li><a href="global.html#extractHashtags">extractHashtags</a></li><li><a href="global.html#findAllPostsWithMedia">findAllPostsWithMedia</a></li><li><a href="global.html#findAuthor">findAuthor</a></li><li><a href="global.html#findById">findById</a></li><li><a href="global.html#findByUserId">findByUserId</a></li><li><a href="global.html#findOrCreateHashtag">findOrCreateHashtag</a></li><li><a href="global.html#findPostById">findPostById</a></li><li><a href="global.html#findPostsByUserId">findPostsByUserId</a></li><li><a href="global.html#findRemixChain">findRemixChain</a></li><li><a href="global.html#findRepost">findRepost</a></li><li><a href="global.html#findRepostedPubliIds">findRepostedPubliIds</a></li><li><a href="global.html#findWithOriginal">findWithOriginal</a></li><li><a href="global.html#formatProfileData">formatProfileData</a></li><li><a href="global.html#getAvatarMedia">getAvatarMedia</a></li><li><a href="global.html#getBlockedUsers">getBlockedUsers</a></li><li><a href="global.html#getCommentAuthor">getCommentAuthor</a></li><li><a href="global.html#getCommentInfo">getCommentInfo</a></li><li><a href="global.html#getGroupedByUser">getGroupedByUser</a></li><li><a href="global.html#getMessageAuthorIfVisible">getMessageAuthorIfVisible</a></li><li><a href="global.html#getMyNotifications">getMyNotifications</a></li><li><a href="global.html#getMyProfile">getMyProfile</a></li><li><a href="global.html#getProfileByPseudo">getProfileByPseudo</a></li><li><a href="global.html#getProfileByUserId">getProfileByUserId</a></li><li><a href="global.html#getPublicProfile">getPublicProfile</a></li><li><a href="global.html#getPublicationAuthor">getPublicationAuthor</a></li><li><a href="global.html#getPublicationsByHashtag">getPublicationsByHashtag</a></li><li><a href="global.html#getTendances">getTendances</a></li><li><a href="global.html#getVisiblePublicationsForProfile">getVisiblePublicationsForProfile</a></li><li><a href="global.html#handleAuthError">handleAuthError</a></li><li><a href="global.html#isCommentLikedBy">isCommentLikedBy</a></li><li><a href="global.html#isEnabled">isEnabled</a></li><li><a href="global.html#isHtmlRequest">isHtmlRequest</a></li><li><a href="global.html#isLikedBy">isLikedBy</a></li><li><a href="global.html#isRealJPEG">isRealJPEG</a></li><li><a href="global.html#linkifyHashtags">linkifyHashtags</a></li><li><a href="global.html#listerBloques">listerBloques</a></li><li><a href="global.html#markAllAsRead">markAllAsRead</a></li><li><a href="global.html#markAsRead">markAsRead</a></li><li><a href="global.html#markGroupAsRead">markGroupAsRead</a></li><li><a href="global.html#modifierStatutSignalement">modifierStatutSignalement</a></li><li><a href="global.html#notificationModel">notificationModel</a></li><li><a href="global.html#notificationService">notificationService</a></li><li><a href="global.html#notifierCommentaire">notifierCommentaire</a></li><li><a href="global.html#notifierLike">notifierLike</a></li><li><a href="global.html#notifierLikeCommentaire">notifierLikeCommentaire</a></li><li><a href="global.html#notifierReactionMessage">notifierReactionMessage</a></li><li><a href="global.html#obtenirPublicationsParHashtag">obtenirPublicationsParHashtag</a></li><li><a href="global.html#obtenirTendances">obtenirTendances</a></li><li><a href="global.html#rechercherTout">rechercherTout</a></li><li><a href="global.html#redirectToLogin">redirectToLogin</a></li><li><a href="global.html#repondreErreur">repondreErreur</a></li><li><a href="global.html#resolveDb">resolveDb</a></li><li><a href="global.html#resolveMediaSource">resolveMediaSource</a></li><li><a href="global.html#searchHashtags">searchHashtags</a></li><li><a href="global.html#setAvatar">setAvatar</a></li><li><a href="global.html#setEnabled">setEnabled</a></li><li><a href="global.html#sontBloques">sontBloques</a></li><li><a href="global.html#superAdminMiddleware">superAdminMiddleware</a></li><li><a href="global.html#supprimerPublication">supprimerPublication</a></li><li><a href="global.html#traiterHashtagsPublication">traiterHashtagsPublication</a></li><li><a href="global.html#trouverAuteurContenu">trouverAuteurContenu</a></li><li><a href="global.html#trouverAuteurOriginal">trouverAuteurOriginal</a></li><li><a href="global.html#trouverSignalementExistant">trouverSignalementExistant</a></li><li><a href="global.html#trouverSignalementParId">trouverSignalementParId</a></li><li><a href="global.html#trouverSignalements">trouverSignalements</a></li><li><a href="global.html#trouverSignalementsParAuteur">trouverSignalementsParAuteur</a></li><li><a href="global.html#unblockUser">unblockUser</a></li><li><a href="global.html#updateAvatar">updateAvatar</a></li><li><a href="global.html#updateCaption">updateCaption</a></li><li><a href="global.html#updateCommentsEnabled">updateCommentsEnabled</a></li><li><a href="global.html#updateMyProfile">updateMyProfile</a></li><li><a href="global.html#updateProfile">updateProfile</a></li><li><a href="global.html#validateEditedImage">validateEditedImage</a></li><li><a href="global.html#validateEditedVideo">validateEditedVideo</a></li><li><a href="global.html#validateMediaFile">validateMediaFile</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Tue Dec 22 2026 20:00:06 GMT+0100 (heure normale d’Europe centrale)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

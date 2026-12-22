@@ -2,7 +2,7 @@
 
 > **getConversationsForUser**(`idUser`, `options?`): `Object`[]
 
-Defined in: [models/conversationModel.js:63](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/models/conversationModel.js#L63)
+Defined in: [models/conversationModel.js:63](https://github.com/MaelysFmltz/SAE-5.02/blob/afb3703496107f551593834b6e9d13723308e070/src/models/conversationModel.js#L63)
 
 Liste les conversations d'un utilisateur, avec un aperçu du dernier message.
 Pour une conversation à 2 (sans titre de groupe), inclut le pseudo de

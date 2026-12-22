@@ -2,7 +2,7 @@
 
 > **removeMember**(`idConversation`, `idUser`): `Object`
 
-Defined in: [models/conversationMemberModel.js:60](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/models/conversationMemberModel.js#L60)
+Defined in: [models/conversationMemberModel.js:60](https://github.com/MaelysFmltz/SAE-5.02/blob/afb3703496107f551593834b6e9d13723308e070/src/models/conversationMemberModel.js#L60)
 
 Retire un membre d'une conversation
 

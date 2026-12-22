@@ -2,7 +2,7 @@
 
 > **getMessages**(`req`, `res`): `Promise`\<`Object`\>
 
-Defined in: [controllers/messageController.js:41](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/controllers/messageController.js#L41)
+Defined in: [controllers/messageController.js:41](https://github.com/MaelysFmltz/SAE-5.02/blob/afb3703496107f551593834b6e9d13723308e070/src/controllers/messageController.js#L41)
 
 GET /api/conversations/:idConversation/messages
 Renvoie les messages de la conversation (avec leurs réactions) en JSON.

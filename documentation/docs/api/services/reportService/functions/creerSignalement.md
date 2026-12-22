@@ -2,7 +2,7 @@
 
 > **creerSignalement**(`db`, `idUserAuteur`, `typeContenu`, `idContenu`, `motif`): \{ `erreur`: `string`; `idSignalement?`: `undefined`; `succes`: `boolean`; \} \| \{ `erreur?`: `undefined`; `idSignalement`: `any`; `succes`: `boolean`; \}
 
-Defined in: [services/reportService.js:11](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/reportService.js#L11)
+Defined in: [services/reportService.js:11](https://github.com/MaelysFmltz/SAE-5.02/blob/afb3703496107f551593834b6e9d13723308e070/src/services/reportService.js#L11)
 
 ## Parameters
 

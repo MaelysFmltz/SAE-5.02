@@ -2,7 +2,7 @@
 
 > **notifierReactionMessage**(`idConversation`, `idMessage`, `idActeur`): `void`
 
-Defined in: [services/notificationService.js:254](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/notificationService.js#L254)
+Defined in: [services/notificationService.js:254](https://github.com/MaelysFmltz/SAE-5.02/blob/afb3703496107f551593834b6e9d13723308e070/src/services/notificationService.js#L254)
 
 À appeler après une réaction posée sur un message.
 Notifie l'auteur du message (idSource = la conversation), sauf s'il a quitté

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: models/notificationModel.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: models/notificationModel.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * Modèle Notification
+ * Accès direct à la base pour la table Notification : création, vérification
+ * de doublon, liste groupée par événement, compteur de non lues, marquage en lu.
+ * idUser = destinataire, idActeur = personne qui a déclenché la notification.
+ */
+const db = require('../config/database');
+
+// Les notifications liées à une publication supprimée sont ignorées (lien mort sinon)
+const PUBLICATION_EXISTE = `
+  (n.type NOT IN ('like', 'like_commentaire', 'commentaire', 'reponse_commentaire')
+   OR EXISTS (SELECT 1 FROM Publication p WHERE p.idPubli = n.idSource))
+`;
+
+/**
+ * Enregistre une notification et retourne son id
+ */
+function createNotification(idUser, idActeur, type, idSource = null) {
+  const info = db.prepare(
+    'INSERT INTO Notification (idUser, idActeur, type, idSource) VALUES (?, ?, ?, ?)'
+  ).run(idUser, idActeur, type, idSource);
+  return info.lastInsertRowid;
+}
+
+/**
+ * Vérifie si la même notification existe déjà
+ * ("IS ?" au lieu de "= ?" pour que NULL soit bien comparé à NULL)
+ */
+function exists(idUser, idActeur, type, idSource = null) {
+  const row = db.prepare(
+    `SELECT 1 FROM Notification
+     WHERE idUser = ? AND idActeur = ? AND type = ? AND idSource IS ?`
+  ).get(idUser, idActeur, type, idSource);
+  return !!row;
+}
+
+/**
+ * Vrai si une notification identique existe déjà et n'a pas encore été lue
+ */
+function existsUnread(idUser, idActeur, type, idSource = null) {
+  const row = db.prepare(
+    `SELECT 1 FROM Notification
+     WHERE idUser = ? AND idActeur = ? AND type = ? AND idSource IS ? AND lu = 0`
+  ).get(idUser, idActeur, type, idSource);
+  return !!row;
+}
+
+/**
+ * Liste les notifications d'un utilisateur, GROUPÉES par (type, idSource).
+ * Pour chaque groupe : nombre de notifications, nombre de personnes différentes,
+ * nombre de non lues, date de la plus récente et pseudo du dernier acteur.
+ */
+function getGroupedByUser(idUser) {
+  const query = `
+    SELECT
+      n.type,
+      n.idSource,
+      COUNT(*) AS nombre,
+      COUNT(DISTINCT n.idActeur) AS nbActeurs,
+      SUM(CASE WHEN n.lu = 0 THEN 1 ELSE 0 END) AS nonLues,
+      MAX(n.dateNotif) AS dateDerniere,
+      (
+        SELECT u.pseudo
+        FROM Notification n2
+        JOIN Utilisateur u ON u.idUser = n2.idActeur
+        WHERE n2.idUser = n.idUser
+          AND n2.type = n.type
+          AND n2.idSource IS n.idSource
+        ORDER BY n2.dateNotif DESC, n2.idNotif DESC
+        LIMIT 1
+      ) AS dernierActeur
+    FROM Notification n
+    WHERE n.idUser = ?
+      AND ${PUBLICATION_EXISTE}
+    GROUP BY n.type, n.idSource
+    ORDER BY dateDerniere DESC
+    LIMIT 50
+  `;
+  return db.prepare(query).all(idUser);
+}
+
+/**
+ * Nombre de groupes contenant au moins une notification non lue (pour la pastille)
+ */
+function countUnreadGroups(idUser) {
+  const row = db.prepare(
+    `SELECT COUNT(*) AS total FROM (
+       SELECT 1 FROM Notification n
+       WHERE n.idUser = ? AND n.lu = 0
+         AND ${PUBLICATION_EXISTE}
+       GROUP BY n.type, n.idSource
+     )`
+  ).get(idUser);
+  return row.total;
+}
+
+/**
+ * Marque toutes les notifications d'un utilisateur comme lues
+ */
+function markAllAsRead(idUser) {
+  return db.prepare(
+    'UPDATE Notification SET lu = 1 WHERE idUser = ? AND lu = 0'
+  ).run(idUser);
+}
+
+/**
+ * Marque comme lues les notifications d'un seul groupe
+ */
+function markGroupAsRead(idUser, type, idSource = null) {
+  return db.prepare(
+    `UPDATE Notification SET lu = 1
+     WHERE idUser = ? AND type = ? AND idSource IS ? AND lu = 0`
+  ).run(idUser, type, idSource);
+}
+
+/**
+ * Auteur d'un message, uniquement s'il est encore membre de la conversation
+ * et n'a pas effacé ce message de son historique (sinon null)
+ */
+function getMessageAuthorIfVisible(idConversation, idMessage) {
+  const row = db.prepare(
+    `SELECT m.idUser
+     FROM Message m
+     JOIN ConversationMembre cm ON cm.idConversation = m.idConversation AND cm.idUser = m.idUser
+     WHERE m.idMessage = ? AND m.idConversation = ?
+       AND m.idMessage > COALESCE(cm.idMessageMasqueJusqua, 0)`
+  ).get(idMessage, idConversation);
+  return row ? row.idUser : null;
+}
+
+/**
+ * Vrai si l'un des deux utilisateurs a bloqué l'autre
+ */
+function sontBloques(idUser1, idUser2) {
+  const row = db.prepare(
+    `SELECT 1 FROM Blocage
+     WHERE (idUserBloqueur = ? AND idUserBloque = ?)
+        OR (idUserBloqueur = ? AND idUserBloque = ?)`
+  ).get(idUser1, idUser2, idUser2, idUser1);
+  return !!row;
+}
+
+/**
+ * Retourne l'id de l'auteur d'une publication (null si elle n'existe pas)
+ */
+function getPublicationAuthor(idPubli) {
+  const row = db.prepare('SELECT idUser FROM Publication WHERE idPubli = ?').get(idPubli);
+  return row ? row.idUser : null;
+}
+
+/**
+ * Retourne l'id de l'auteur d'un commentaire (null s'il n'existe pas)
+ */
+function getCommentAuthor(idComm) {
+  const row = db.prepare('SELECT idUser FROM Commentaire WHERE idComm = ?').get(idComm);
+  return row ? row.idUser : null;
+}
+
+/**
+ * Vrai si cet utilisateur a actuellement un LIKE (et pas un dislike) sur la publication
+ */
+function isLikedBy(idPubli, idUser) {
+  const row = db.prepare(
+    'SELECT estLike FROM LikeDislike WHERE idUser = ? AND idPubli = ?'
+  ).get(idUser, idPubli);
+  return !!row &amp;&amp; row.estLike === 1;
+}
+
+/**
+ * Vrai si cet utilisateur a actuellement un LIKE (et pas un dislike) sur ce commentaire
+ */
+function isCommentLikedBy(idComm, idUser) {
+  const row = db.prepare(
+    'SELECT estLike FROM LikeCommentaire WHERE idUser = ? AND idComm = ?'
+  ).get(idUser, idComm);
+  return !!row &amp;&amp; row.estLike === 1;
+}
+
+/**
+ * Retourne l'auteur et la publication d'un commentaire (undefined s'il n'existe pas)
+ */
+function getCommentInfo(idComm) {
+  return db.prepare(
+    'SELECT idUser, idPubli FROM Commentaire WHERE idComm = ?'
+  ).get(idComm);
+}
+
+/**
+ * Nombre de conversations contenant au moins un message non lu PAR CET UTILISATEUR :
+ * message d'un autre, plus récent que son marque-page, et envoyé depuis son arrivée
+ * dans la conversation. Sert à la pastille du bouton Messagerie.
+ */
+function countUnreadMessageConversations(idUser) {
+  const row = db.prepare(
+    `SELECT COUNT(DISTINCT m.idConversation) AS total
+     FROM ConversationMembre cm
+     JOIN Message m ON m.idConversation = cm.idConversation
+     WHERE cm.idUser = ?
+       AND m.idUser != ?
+       AND m.idMessage > cm.idDernierMessageLu
+       AND m.dateEnvoi >= cm.dateRejoint`
+  ).get(idUser, idUser);
+  return row.total;
+}
+
+/**
+ * Vrai si l'utilisateur reçoit des notifications.
+ * Activées par défaut : tant qu'il n'a rien réglé, il n'y a pas de ligne.
+ */
+function isEnabled(idUser) {
+  const row = db.prepare(
+    "SELECT actif FROM PreferenceNotification WHERE idUser = ? AND categorie = 'toutes'"
+  ).get(idUser);
+  return !row || row.actif === 1;
+}
+
+/**
+ * Active (true) ou désactive (false) les notifications d'un utilisateur
+ */
+function setEnabled(idUser, actif) {
+  return db.prepare(
+    `INSERT INTO PreferenceNotification (idUser, categorie, actif)
+     VALUES (?, 'toutes', ?)
+     ON CONFLICT(idUser, categorie) DO UPDATE SET actif = excluded.actif`
+  ).run(idUser, actif ? 1 : 0);
+}
+
+module.exports = {
+  createNotification,
+  exists,
+  existsUnread,
+  getMessageAuthorIfVisible,
+  sontBloques,
+  getGroupedByUser,
+  countUnreadGroups,
+  countUnreadMessageConversations,
+  markAllAsRead,
+  markGroupAsRead,
+  getPublicationAuthor,
+  getCommentAuthor,
+  getCommentInfo,
+  isLikedBy,
+  isCommentLikedBy,
+  isEnabled,
+  setEnabled
+};</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-config_database.html">config/database</a></li><li><a href="module-controllers_conversationController.html">controllers/conversationController</a></li><li><a href="module-controllers_messageController.html">controllers/messageController</a></li><li><a href="module-db.html">db</a></li><li><a href="module-models_conversationMemberModel.html">models/conversationMemberModel</a></li><li><a href="module-models_conversationModel.html">models/conversationModel</a></li><li><a href="module-models_messageModel.html">models/messageModel</a></li><li><a href="module-models_messageReactionModel.html">models/messageReactionModel</a></li><li><a href="module-routes_conversationRoutes.html">routes/conversationRoutes</a></li><li><a href="module-routes_messageRoutes.html">routes/messageRoutes</a></li><li><a href="module-services_conversationService.html">services/conversationService</a></li><li><a href="module-services_messageService.html">services/messageService</a></li></ul><h3>Global</h3><ul><li><a href="global.html#adminMiddleware">adminMiddleware</a></li><li><a href="global.html#afficherPageRecherche">afficherPageRecherche</a></li><li><a href="global.html#apiRecherche">apiRecherche</a></li><li><a href="global.html#apiSuggestionsHashtags">apiSuggestionsHashtags</a></li><li><a href="global.html#apiTendances">apiTendances</a></li><li><a href="global.html#associerHashtagsPubli">associerHashtagsPubli</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#blockUser">blockUser</a></li><li><a href="global.html#bloquerUtilisateur">bloquerUtilisateur</a></li><li><a href="global.html#colonneExiste">colonneExiste</a></li><li><a href="global.html#construireLien">construireLien</a></li><li><a href="global.html#construireTexte">construireTexte</a></li><li><a href="global.html#countUnreadGroups">countUnreadGroups</a></li><li><a href="global.html#countUnreadMessageConversations">countUnreadMessageConversations</a></li><li><a href="global.html#countUnreadMessages">countUnreadMessages</a></li><li><a href="global.html#createCollage">createCollage</a></li><li><a href="global.html#createDuo">createDuo</a></li><li><a href="global.html#createMediaPost">createMediaPost</a></li><li><a href="global.html#createNotification">createNotification</a></li><li><a href="global.html#createProfile">createProfile</a></li><li><a href="global.html#createPublication">createPublication</a></li><li><a href="global.html#createRepost">createRepost</a></li><li><a href="global.html#creerNotification">creerNotification</a></li><li><a href="global.html#creerSignalement">creerSignalement</a></li><li><a href="global.html#db">db</a></li><li><a href="global.html#debloquerUtilisateur">debloquerUtilisateur</a></li><li><a href="global.html#deletePostByIdAndUser">deletePostByIdAndUser</a></li><li><a href="global.html#deleteRepost">deleteRepost</a></li><li><a href="global.html#deleteUploadedFile">deleteUploadedFile</a></li><li><a href="global.html#erreurMetier">erreurMetier</a></li><li><a href="global.html#erreurValidation">erreurValidation</a></li><li><a href="global.html#escapeHtml">escapeHtml</a></li><li><a href="global.html#escapeLike">escapeLike</a></li><li><a href="global.html#estBloque">estBloque</a></li><li><a href="global.html#estClientApiModerne">estClientApiModerne</a></li><li><a href="global.html#exists">exists</a></li><li><a href="global.html#existsUnread">existsUnread</a></li><li><a href="global.html#express">express</a></li><li><a href="global.html#extractHashtags">extractHashtags</a></li><li><a href="global.html#findAllPostsWithMedia">findAllPostsWithMedia</a></li><li><a href="global.html#findAuthor">findAuthor</a></li><li><a href="global.html#findById">findById</a></li><li><a href="global.html#findByUserId">findByUserId</a></li><li><a href="global.html#findOrCreateHashtag">findOrCreateHashtag</a></li><li><a href="global.html#findPostById">findPostById</a></li><li><a href="global.html#findPostsByUserId">findPostsByUserId</a></li><li><a href="global.html#findRemixChain">findRemixChain</a></li><li><a href="global.html#findRepost">findRepost</a></li><li><a href="global.html#findRepostedPubliIds">findRepostedPubliIds</a></li><li><a href="global.html#findWithOriginal">findWithOriginal</a></li><li><a href="global.html#formatProfileData">formatProfileData</a></li><li><a href="global.html#getAvatarMedia">getAvatarMedia</a></li><li><a href="global.html#getBlockedUsers">getBlockedUsers</a></li><li><a href="global.html#getCommentAuthor">getCommentAuthor</a></li><li><a href="global.html#getCommentInfo">getCommentInfo</a></li><li><a href="global.html#getGroupedByUser">getGroupedByUser</a></li><li><a href="global.html#getMessageAuthorIfVisible">getMessageAuthorIfVisible</a></li><li><a href="global.html#getMyNotifications">getMyNotifications</a></li><li><a href="global.html#getMyProfile">getMyProfile</a></li><li><a href="global.html#getProfileByPseudo">getProfileByPseudo</a></li><li><a href="global.html#getProfileByUserId">getProfileByUserId</a></li><li><a href="global.html#getPublicProfile">getPublicProfile</a></li><li><a href="global.html#getPublicationAuthor">getPublicationAuthor</a></li><li><a href="global.html#getPublicationsByHashtag">getPublicationsByHashtag</a></li><li><a href="global.html#getTendances">getTendances</a></li><li><a href="global.html#getVisiblePublicationsForProfile">getVisiblePublicationsForProfile</a></li><li><a href="global.html#handleAuthError">handleAuthError</a></li><li><a href="global.html#isCommentLikedBy">isCommentLikedBy</a></li><li><a href="global.html#isEnabled">isEnabled</a></li><li><a href="global.html#isHtmlRequest">isHtmlRequest</a></li><li><a href="global.html#isLikedBy">isLikedBy</a></li><li><a href="global.html#isRealJPEG">isRealJPEG</a></li><li><a href="global.html#linkifyHashtags">linkifyHashtags</a></li><li><a href="global.html#listerBloques">listerBloques</a></li><li><a href="global.html#markAllAsRead">markAllAsRead</a></li><li><a href="global.html#markAsRead">markAsRead</a></li><li><a href="global.html#markGroupAsRead">markGroupAsRead</a></li><li><a href="global.html#modifierStatutSignalement">modifierStatutSignalement</a></li><li><a href="global.html#notificationModel">notificationModel</a></li><li><a href="global.html#notificationService">notificationService</a></li><li><a href="global.html#notifierCommentaire">notifierCommentaire</a></li><li><a href="global.html#notifierLike">notifierLike</a></li><li><a href="global.html#notifierLikeCommentaire">notifierLikeCommentaire</a></li><li><a href="global.html#notifierReactionMessage">notifierReactionMessage</a></li><li><a href="global.html#obtenirPublicationsParHashtag">obtenirPublicationsParHashtag</a></li><li><a href="global.html#obtenirTendances">obtenirTendances</a></li><li><a href="global.html#rechercherTout">rechercherTout</a></li><li><a href="global.html#redirectToLogin">redirectToLogin</a></li><li><a href="global.html#repondreErreur">repondreErreur</a></li><li><a href="global.html#resolveDb">resolveDb</a></li><li><a href="global.html#resolveMediaSource">resolveMediaSource</a></li><li><a href="global.html#searchHashtags">searchHashtags</a></li><li><a href="global.html#setAvatar">setAvatar</a></li><li><a href="global.html#setEnabled">setEnabled</a></li><li><a href="global.html#sontBloques">sontBloques</a></li><li><a href="global.html#superAdminMiddleware">superAdminMiddleware</a></li><li><a href="global.html#supprimerPublication">supprimerPublication</a></li><li><a href="global.html#traiterHashtagsPublication">traiterHashtagsPublication</a></li><li><a href="global.html#trouverAuteurContenu">trouverAuteurContenu</a></li><li><a href="global.html#trouverAuteurOriginal">trouverAuteurOriginal</a></li><li><a href="global.html#trouverSignalementExistant">trouverSignalementExistant</a></li><li><a href="global.html#trouverSignalementParId">trouverSignalementParId</a></li><li><a href="global.html#trouverSignalements">trouverSignalements</a></li><li><a href="global.html#trouverSignalementsParAuteur">trouverSignalementsParAuteur</a></li><li><a href="global.html#unblockUser">unblockUser</a></li><li><a href="global.html#updateAvatar">updateAvatar</a></li><li><a href="global.html#updateCaption">updateCaption</a></li><li><a href="global.html#updateCommentsEnabled">updateCommentsEnabled</a></li><li><a href="global.html#updateMyProfile">updateMyProfile</a></li><li><a href="global.html#updateProfile">updateProfile</a></li><li><a href="global.html#validateEditedImage">validateEditedImage</a></li><li><a href="global.html#validateEditedVideo">validateEditedVideo</a></li><li><a href="global.html#validateMediaFile">validateMediaFile</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Tue Dec 22 2026 20:00:06 GMT+0100 (heure normale d’Europe centrale)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>
