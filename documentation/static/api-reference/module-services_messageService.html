@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Module: services/messageService</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Module: services/messageService</h1>
+
+    
+
+
+
+
+<section>
+
+<header>
+    
+        
+            
+        
+    
+</header>
+
+<article>
+    <div class="container-overview">
+    
+        
+            <div class="description">Service Message
+Logique métier pour l'envoi et la lecture des messages :
+validation du contenu, vérification d'appartenance à la conversation
+(via conversationService), blocages, marquage en lu, modification,
+suppression « douce » et réactions emoji.
+Chaque fonction lève une erreur avec un code HTTP (httpError) si l'action
+est refusée ; le contrôleur la transforme en réponse JSON.</div>
+        
+
+        
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line1">line 1</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+    
+    </div>
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+        <h3 class="subsection-title">Methods</h3>
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~avecReactions"><span class="type-signature">(inner) </span>avecReactions<span class="signature">(message, idUserCourant)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Ajoute à un message la liste de ses réactions regroupées par emoji
+(voir regrouperReactions). Un message supprimé n'a jamais de réactions.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>message</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Le message (peut être undefined)</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idUserCourant</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Utilisateur connecté</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line135">line 135</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Le message avec un champ reactions
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~deleteMessage"><span class="type-signature">(async, inner) </span>deleteMessage<span class="signature">(idConversation, idUser, idMessage)</span><span class="type-signature"> &rarr; {Promise.&lt;Object>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Supprime un message « en douceur » : la ligne reste en base, mais son texte est
+effacé et il s'affiche « Ce message a été supprimé ».
+Autorisé pour l'auteur du message, ou pour le chef (créateur) d'un groupe
+qui modère ; sinon 403. Un message déjà supprimé renvoie 400.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>idConversation</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de la conversation</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idUser</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de l'utilisateur connecté</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idMessage</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant du message</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line286">line 286</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Le message marqué supprimé
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;Object></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~editMessage"><span class="type-signature">(async, inner) </span>editMessage<span class="signature">(idConversation, idUser, idMessage, contenu)</span><span class="type-signature"> &rarr; {Promise.&lt;Object>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Modifie le texte d'un message.
+Seul l'auteur peut modifier (403), et pas un message supprimé (400).
+Le nouveau texte passe par la même validation qu'à l'envoi.
+Renvoie le message mis à jour (date de modification remplie) avec ses réactions.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>idConversation</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de la conversation</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idUser</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de l'utilisateur connecté</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idMessage</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant du message</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>contenu</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Nouveau texte</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line257">line 257</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Le message modifié avec ses réactions
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;Object></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~getMessageDeLaConversation"><span class="type-signature">(inner) </span>getMessageDeLaConversation<span class="signature">(idConversation, idMessage, idUser<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Récupère un message et vérifie qu'il appartient bien à la conversation
+et qu'il n'a pas été effacé de l'historique de cet utilisateur.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>idConversation</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last">Identifiant de la conversation</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idMessage</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last">Identifiant du message</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idUser</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last">Utilisateur qui demande (pour l'historique effacé)</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line67">line 67</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Le message (404 sinon)
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~getMessages"><span class="type-signature">(async, inner) </span>getMessages<span class="signature">(idConversation, idUser)</span><span class="type-signature"> &rarr; {Promise.&lt;Array.&lt;Object>>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Renvoie les messages d'une conversation vus par idUser, du plus ancien au plus
+récent, chacun avec ses réactions regroupées. Les messages que ce membre a effacés
+de son historique (idMessageMasqueJusqua) sont exclus.
+Les réactions sont chargées en une seule requête puis réparties par message.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>idConversation</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de la conversation</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idUser</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de l'utilisateur connecté</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line209">line 209</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Les messages avec leurs réactions
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;Array.&lt;Object>></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~httpError"><span class="type-signature">(inner) </span>httpError<span class="signature">(message, status)</span><span class="type-signature"> &rarr; {Error}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Crée une erreur portant un code HTTP (err.status). Le contrôleur la transmet
+à repondreErreur, qui renvoie ce code et le message au client.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>message</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Message d'erreur renvoyé au client</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>status</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Code HTTP (400, 403, 404...)</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line34">line 34</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    L'erreur, avec err.status
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Error</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~markAsRead"><span class="type-signature">(async, inner) </span>markAsRead<span class="signature">(idConversation, idUser)</span><span class="type-signature"> &rarr; {Promise.&lt;Object>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Marque la conversation comme lue pour idUser : pose « lu » sur les messages des
+autres (indicateur global) ET avance son marque-page personnel
+(idDernierMessageLu), qui sert au compteur de messages non lus.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>idConversation</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de la conversation</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idUser</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de l'utilisateur connecté</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line238">line 238</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Résultat better-sqlite3 du marquage
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;Object></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~reagirMessage"><span class="type-signature">(async, inner) </span>reagirMessage<span class="signature">(idConversation, idUser, idMessage, emoji)</span><span class="type-signature"> &rarr; {Promise.&lt;Object>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Pose une réaction sur un message. Re-choisir le même emoji retire la réaction,
+en choisir un autre la remplace (une seule réaction par personne et par message).
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>idConversation</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de la conversation</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idUser</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de l'utilisateur connecté</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idMessage</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant du message</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>emoji</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Emoji choisi (parmi EMOJIS_AUTORISES)</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line315">line 315</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Le message avec ses réactions à jour
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;Object></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~regrouperReactions"><span class="type-signature">(inner) </span>regrouperReactions<span class="signature">(lignes, idUserCourant)</span><span class="type-signature"> &rarr; {Array.&lt;Object>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Regroupe des lignes de réaction par emoji : [{ emoji, total, parMoi, pseudos }]
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>lignes</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Array.&lt;Object></span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Lignes { idMessage, idUser, emoji, pseudo }</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idUserCourant</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Utilisateur connecté (pour parMoi)</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line109">line 109</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    [{ emoji, total, parMoi, pseudos }] dans l'ordre de EMOJIS_AUTORISES
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Array.&lt;Object></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~retirerReaction"><span class="type-signature">(async, inner) </span>retirerReaction<span class="signature">(idConversation, idUser, idMessage)</span><span class="type-signature"> &rarr; {Promise.&lt;Object>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Retire la réaction de idUser sur un message (route DELETE .../reaction).
+Vérifie l'appartenance à la conversation et que le message est visible pour lui.
+Renvoie le message avec ses réactions à jour.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>idConversation</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de la conversation</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idUser</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de l'utilisateur connecté</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idMessage</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant du message</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line357">line 357</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Le message avec ses réactions à jour
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;Object></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~sendMessage"><span class="type-signature">(async, inner) </span>sendMessage<span class="signature">(idConversation, idUser, contenu)</span><span class="type-signature"> &rarr; {Promise.&lt;Object>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Envoie un message dans une conversation.
+Vérifie : appartenance à la conversation (403), blocage en conversation directe (403),
+contenu valide (400). L'enregistrement et la réapparition de la conversation chez
+ceux qui l'avaient masquée se font dans une même transaction.
+Renvoie le message créé, avec une liste de réactions vide.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>idConversation</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de la conversation</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idUser</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de l'utilisateur connecté</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>contenu</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Texte du message</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line179">line 179</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Le message créé (reactions: [])
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;Object></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~sontBloques"><span class="type-signature">(inner) </span>sontBloques<span class="signature">(idUser1, idUser2)</span><span class="type-signature"> &rarr; {boolean}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Vérifie si deux utilisateurs se sont bloqués.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>idUser1</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Premier utilisateur</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idUser2</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Second utilisateur</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line47">line 47</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    true si l'un a bloqué l'autre
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">boolean</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~validerContenu"><span class="type-signature">(inner) </span>validerContenu<span class="signature">(contenu)</span><span class="type-signature"> &rarr; {string}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Nettoie et valide le texte d'un message avant de l'enregistrer.
+Renvoie le texte nettoyé (sanitizeText), ou lève une erreur 400 s'il n'est pas
+une chaîne, s'il est vide après nettoyage, ou s'il dépasse CONTENU_MAX_LENGTH.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>contenu</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">*</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Texte reçu du client</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line149">line 149</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Le texte nettoyé
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">string</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~verifierBlocageConversationDirecte"><span class="type-signature">(inner) </span>verifierBlocageConversationDirecte<span class="signature">(idConversation, idUser, messageErreur)</span><span class="type-signature"> &rarr; {void}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Dans une conversation directe, refuse toute interaction si l'un a bloqué l'autre.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>idConversation</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de la conversation</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>idUser</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Identifiant de l'utilisateur connecté</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>messageErreur</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Message de l'erreur 403 si blocage</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="services_messageService.js.html">services/messageService.js</a>, <a href="services_messageService.js.html#line89">line 89</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">void</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+    
+
+    
+
+    
+</article>
+
+</section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-config_database.html">config/database</a></li><li><a href="module-controllers_conversationController.html">controllers/conversationController</a></li><li><a href="module-controllers_messageController.html">controllers/messageController</a></li><li><a href="module-db.html">db</a></li><li><a href="module-models_conversationMemberModel.html">models/conversationMemberModel</a></li><li><a href="module-models_conversationModel.html">models/conversationModel</a></li><li><a href="module-models_messageModel.html">models/messageModel</a></li><li><a href="module-models_messageReactionModel.html">models/messageReactionModel</a></li><li><a href="module-routes_conversationRoutes.html">routes/conversationRoutes</a></li><li><a href="module-routes_messageRoutes.html">routes/messageRoutes</a></li><li><a href="module-services_conversationService.html">services/conversationService</a></li><li><a href="module-services_messageService.html">services/messageService</a></li></ul><h3>Global</h3><ul><li><a href="global.html#adminMiddleware">adminMiddleware</a></li><li><a href="global.html#afficherPageRecherche">afficherPageRecherche</a></li><li><a href="global.html#apiRecherche">apiRecherche</a></li><li><a href="global.html#apiSuggestionsHashtags">apiSuggestionsHashtags</a></li><li><a href="global.html#apiTendances">apiTendances</a></li><li><a href="global.html#associerHashtagsPubli">associerHashtagsPubli</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#blockUser">blockUser</a></li><li><a href="global.html#bloquerUtilisateur">bloquerUtilisateur</a></li><li><a href="global.html#colonneExiste">colonneExiste</a></li><li><a href="global.html#construireLien">construireLien</a></li><li><a href="global.html#construireTexte">construireTexte</a></li><li><a href="global.html#countUnreadGroups">countUnreadGroups</a></li><li><a href="global.html#countUnreadMessageConversations">countUnreadMessageConversations</a></li><li><a href="global.html#countUnreadMessages">countUnreadMessages</a></li><li><a href="global.html#createCollage">createCollage</a></li><li><a href="global.html#createDuo">createDuo</a></li><li><a href="global.html#createMediaPost">createMediaPost</a></li><li><a href="global.html#createNotification">createNotification</a></li><li><a href="global.html#createProfile">createProfile</a></li><li><a href="global.html#createPublication">createPublication</a></li><li><a href="global.html#createRepost">createRepost</a></li><li><a href="global.html#creerNotification">creerNotification</a></li><li><a href="global.html#creerSignalement">creerSignalement</a></li><li><a href="global.html#db">db</a></li><li><a href="global.html#debloquerUtilisateur">debloquerUtilisateur</a></li><li><a href="global.html#deletePostByIdAndUser">deletePostByIdAndUser</a></li><li><a href="global.html#deleteRepost">deleteRepost</a></li><li><a href="global.html#deleteUploadedFile">deleteUploadedFile</a></li><li><a href="global.html#erreurMetier">erreurMetier</a></li><li><a href="global.html#erreurValidation">erreurValidation</a></li><li><a href="global.html#escapeHtml">escapeHtml</a></li><li><a href="global.html#escapeLike">escapeLike</a></li><li><a href="global.html#estBloque">estBloque</a></li><li><a href="global.html#estClientApiModerne">estClientApiModerne</a></li><li><a href="global.html#exists">exists</a></li><li><a href="global.html#existsUnread">existsUnread</a></li><li><a href="global.html#express">express</a></li><li><a href="global.html#extractHashtags">extractHashtags</a></li><li><a href="global.html#findAllPostsWithMedia">findAllPostsWithMedia</a></li><li><a href="global.html#findAuthor">findAuthor</a></li><li><a href="global.html#findById">findById</a></li><li><a href="global.html#findByUserId">findByUserId</a></li><li><a href="global.html#findOrCreateHashtag">findOrCreateHashtag</a></li><li><a href="global.html#findPostById">findPostById</a></li><li><a href="global.html#findPostsByUserId">findPostsByUserId</a></li><li><a href="global.html#findRemixChain">findRemixChain</a></li><li><a href="global.html#findRepost">findRepost</a></li><li><a href="global.html#findRepostedPubliIds">findRepostedPubliIds</a></li><li><a href="global.html#findWithOriginal">findWithOriginal</a></li><li><a href="global.html#formatProfileData">formatProfileData</a></li><li><a href="global.html#getAvatarMedia">getAvatarMedia</a></li><li><a href="global.html#getBlockedUsers">getBlockedUsers</a></li><li><a href="global.html#getCommentAuthor">getCommentAuthor</a></li><li><a href="global.html#getCommentInfo">getCommentInfo</a></li><li><a href="global.html#getGroupedByUser">getGroupedByUser</a></li><li><a href="global.html#getMessageAuthorIfVisible">getMessageAuthorIfVisible</a></li><li><a href="global.html#getMyNotifications">getMyNotifications</a></li><li><a href="global.html#getMyProfile">getMyProfile</a></li><li><a href="global.html#getProfileByPseudo">getProfileByPseudo</a></li><li><a href="global.html#getProfileByUserId">getProfileByUserId</a></li><li><a href="global.html#getPublicProfile">getPublicProfile</a></li><li><a href="global.html#getPublicationAuthor">getPublicationAuthor</a></li><li><a href="global.html#getPublicationsByHashtag">getPublicationsByHashtag</a></li><li><a href="global.html#getTendances">getTendances</a></li><li><a href="global.html#getVisiblePublicationsForProfile">getVisiblePublicationsForProfile</a></li><li><a href="global.html#handleAuthError">handleAuthError</a></li><li><a href="global.html#isCommentLikedBy">isCommentLikedBy</a></li><li><a href="global.html#isEnabled">isEnabled</a></li><li><a href="global.html#isHtmlRequest">isHtmlRequest</a></li><li><a href="global.html#isLikedBy">isLikedBy</a></li><li><a href="global.html#isRealJPEG">isRealJPEG</a></li><li><a href="global.html#linkifyHashtags">linkifyHashtags</a></li><li><a href="global.html#listerBloques">listerBloques</a></li><li><a href="global.html#markAllAsRead">markAllAsRead</a></li><li><a href="global.html#markAsRead">markAsRead</a></li><li><a href="global.html#markGroupAsRead">markGroupAsRead</a></li><li><a href="global.html#modifierStatutSignalement">modifierStatutSignalement</a></li><li><a href="global.html#notificationModel">notificationModel</a></li><li><a href="global.html#notificationService">notificationService</a></li><li><a href="global.html#notifierCommentaire">notifierCommentaire</a></li><li><a href="global.html#notifierLike">notifierLike</a></li><li><a href="global.html#notifierLikeCommentaire">notifierLikeCommentaire</a></li><li><a href="global.html#notifierReactionMessage">notifierReactionMessage</a></li><li><a href="global.html#obtenirPublicationsParHashtag">obtenirPublicationsParHashtag</a></li><li><a href="global.html#obtenirTendances">obtenirTendances</a></li><li><a href="global.html#rechercherTout">rechercherTout</a></li><li><a href="global.html#redirectToLogin">redirectToLogin</a></li><li><a href="global.html#repondreErreur">repondreErreur</a></li><li><a href="global.html#resolveDb">resolveDb</a></li><li><a href="global.html#resolveMediaSource">resolveMediaSource</a></li><li><a href="global.html#searchHashtags">searchHashtags</a></li><li><a href="global.html#setAvatar">setAvatar</a></li><li><a href="global.html#setEnabled">setEnabled</a></li><li><a href="global.html#sontBloques">sontBloques</a></li><li><a href="global.html#superAdminMiddleware">superAdminMiddleware</a></li><li><a href="global.html#supprimerPublication">supprimerPublication</a></li><li><a href="global.html#traiterHashtagsPublication">traiterHashtagsPublication</a></li><li><a href="global.html#trouverAuteurContenu">trouverAuteurContenu</a></li><li><a href="global.html#trouverAuteurOriginal">trouverAuteurOriginal</a></li><li><a href="global.html#trouverSignalementExistant">trouverSignalementExistant</a></li><li><a href="global.html#trouverSignalementParId">trouverSignalementParId</a></li><li><a href="global.html#trouverSignalements">trouverSignalements</a></li><li><a href="global.html#trouverSignalementsParAuteur">trouverSignalementsParAuteur</a></li><li><a href="global.html#unblockUser">unblockUser</a></li><li><a href="global.html#updateAvatar">updateAvatar</a></li><li><a href="global.html#updateCaption">updateCaption</a></li><li><a href="global.html#updateCommentsEnabled">updateCommentsEnabled</a></li><li><a href="global.html#updateMyProfile">updateMyProfile</a></li><li><a href="global.html#updateProfile">updateProfile</a></li><li><a href="global.html#validateEditedImage">validateEditedImage</a></li><li><a href="global.html#validateEditedVideo">validateEditedVideo</a></li><li><a href="global.html#validateMediaFile">validateMediaFile</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Tue Dec 22 2026 20:00:06 GMT+0100 (heure normale d’Europe centrale)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

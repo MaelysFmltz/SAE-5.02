@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: models/conversationModel.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: models/conversationModel.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * Modèle Conversation
+ * Accès direct à la base pour la table Conversation :
+ * création, recherche d'une conversation à 2 déjà existante,
+ * liste des conversations d'un utilisateur, gestion des membres.
+ *
+ * @module models/conversationModel
+ */
+
+const db = require('../config/database');
+
+/**
+ * Crée une conversation vide (sans membres) et retourne son id
+ *
+ * @param {string|null} [titreGroupe=null] Titre du groupe, ou null pour une conversation à 2
+ * @returns {number} L'identifiant de la conversation créée
+ */
+function createConversation(titreGroupe = null) {
+  const info = db.prepare(
+    'INSERT INTO Conversation (titreGroupe) VALUES (?)'
+  ).run(titreGroupe);
+  return info.lastInsertRowid;
+}
+
+/**
+ * Cherche une conversation à 2 (sans titre de groupe) qui contient EXACTEMENT
+ * ces deux utilisateurs, ni plus ni moins. Sert à éviter de dupliquer une
+ * conversation privée déjà existante entre deux personnes.
+ *
+ * @param {number} idUserA Premier utilisateur
+ * @param {number} idUserB Second utilisateur
+ * @returns {Object|undefined} { idConversation } si elle existe, sinon undefined
+ */
+function findDirectConversationBetween(idUserA, idUserB) {
+  const query = `
+    SELECT c.idConversation
+    FROM Conversation c
+    JOIN ConversationMembre cm ON cm.idConversation = c.idConversation
+    WHERE c.titreGroupe IS NULL
+    GROUP BY c.idConversation
+    HAVING COUNT(DISTINCT cm.idUser) = 2
+       AND SUM(CASE WHEN cm.idUser IN (?, ?) THEN 1 ELSE 0 END) = 2
+  `;
+  return db.prepare(query).get(idUserA, idUserB);
+}
+
+/**
+ * Liste les conversations d'un utilisateur, avec un aperçu du dernier message.
+ * Pour une conversation à 2 (sans titre de groupe), inclut le pseudo de
+ * l'autre membre (autrePseudo) pour l'affichage.
+ *
+ * - nonLu : message(s) reçus après le marque-page de lecture de CE membre
+ *   (idDernierMessageLu), pas le flag global Message.lu partagé par tout le groupe.
+ * - Les messages effacés par ce membre (idMessageMasqueJusqua) sont ignorés.
+ * - Les conversations masquées (« supprimées de sa liste ») sont exclues,
+ *   sauf si options.inclureMasquees est vrai.
+ *
+ * @param {number} idUser Utilisateur dont on veut la liste
+ * @param {Object} [options] Options
+ * @param {boolean} [options.inclureMasquees=false] Inclure les conversations masquées
+ * @returns {Object[]} Les conversations, la plus récemment active en premier
+ */
+function getConversationsForUser(idUser, options = {}) {
+  const inclureMasquees = options.inclureMasquees === true;
+  const query = `
+    SELECT
+      c.idConversation,
+      c.titreGroupe,
+      c.dateCreation,
+      cm.masquee,
+      m.contenu   AS dernierMessage,
+      m.supprime  AS dernierMessageSupprime,
+      m.dateEnvoi AS dateDernierMessage,
+      (
+        SELECT u2.pseudo
+        FROM ConversationMembre cm2
+        JOIN Utilisateur u2 ON u2.idUser = cm2.idUser
+        WHERE cm2.idConversation = c.idConversation
+          AND cm2.idUser != ?
+        LIMIT 1
+      ) AS autrePseudo,
+      (
+        SELECT am.nomMedia
+        FROM ConversationMembre cm3
+        JOIN Profil ap ON ap.idUser = cm3.idUser
+        JOIN Media am ON am.idMedia = ap.idMedia
+        WHERE cm3.idConversation = c.idConversation
+          AND cm3.idUser != ?
+        LIMIT 1
+      ) AS autreAvatarNomMedia,
+      EXISTS (
+        SELECT 1 FROM Message m2
+        WHERE m2.idConversation = c.idConversation
+          AND m2.idUser != ?
+          AND m2.idMessage > cm.idDernierMessageLu
+          AND m2.idMessage > cm.idMessageMasqueJusqua
+      ) AS nonLu
+    FROM Conversation c
+    JOIN ConversationMembre cm ON cm.idConversation = c.idConversation
+    LEFT JOIN Message m ON m.idMessage = (
+      SELECT idMessage FROM Message
+      WHERE idConversation = c.idConversation
+        AND idMessage > cm.idMessageMasqueJusqua
+      ORDER BY dateEnvoi DESC, idMessage DESC
+      LIMIT 1
+    )
+    WHERE cm.idUser = ?
+      ${inclureMasquees ? '' : 'AND cm.masquee = 0'}
+    ORDER BY dateDernierMessage DESC, c.dateCreation DESC
+  `;
+  return db.prepare(query).all(idUser, idUser, idUser, idUser);
+}
+
+/**
+ * Récupère une conversation par son id (sans les membres)
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @returns {Object|undefined} { idConversation, titreGroupe, dateCreation } ou undefined
+ */
+function getConversationById(idConversation) {
+  return db.prepare(
+    'SELECT idConversation, titreGroupe, dateCreation FROM Conversation WHERE idConversation = ?'
+  ).get(idConversation);
+}
+
+/**
+ * Met à jour le titre d'une conversation de groupe
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {string} titreGroupe Nouveau titre (déjà nettoyé)
+ * @returns {Object} Résultat better-sqlite3
+ */
+function updateTitre(idConversation, titreGroupe) {
+  return db.prepare(
+    'UPDATE Conversation SET titreGroupe = ? WHERE idConversation = ?'
+  ).run(titreGroupe, idConversation);
+}
+
+/**
+ * Récupère les membres (pseudo + statut de créateur/chef inclus) d'une conversation
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @returns {Object[]} Membres { idUser, pseudo, estCreateur }, le chef en premier
+ */
+function getMembers(idConversation) {
+  const query = `
+    SELECT u.idUser, u.pseudo, cm.estCreateur
+    FROM ConversationMembre cm
+    JOIN Utilisateur u ON u.idUser = cm.idUser
+    WHERE cm.idConversation = ?
+    ORDER BY cm.estCreateur DESC, u.pseudo ASC
+  `;
+  return db.prepare(query).all(idConversation);
+}
+
+/**
+ * Supprime définitivement une conversation (cascade sur ConversationMembre
+ * et Message via ON DELETE CASCADE)
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @returns {Object} Résultat better-sqlite3
+ */
+function deleteConversation(idConversation) {
+  return db.prepare(
+    'DELETE FROM Conversation WHERE idConversation = ?'
+  ).run(idConversation);
+}
+
+/**
+ * Vérifie qu'un utilisateur fait bien partie d'une conversation
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur
+ * @returns {boolean} true si l'utilisateur est membre
+ */
+function isMember(idConversation, idUser) {
+  const row = db.prepare(
+    'SELECT 1 FROM ConversationMembre WHERE idConversation = ? AND idUser = ?'
+  ).get(idConversation, idUser);
+  return !!row;
+}
+
+/**
+ * Vérifie qu'un utilisateur est le créateur/chef d'une conversation de groupe
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'utilisateur
+ * @returns {boolean} true si l'utilisateur est le chef du groupe
+ */
+function isCreateur(idConversation, idUser) {
+  const row = db.prepare(
+    'SELECT 1 FROM ConversationMembre WHERE idConversation = ? AND idUser = ? AND estCreateur = 1'
+  ).get(idConversation, idUser);
+  return !!row;
+}
+
+module.exports = {
+  createConversation,
+  findDirectConversationBetween,
+  getConversationsForUser,
+  getConversationById,
+  updateTitre,
+  deleteConversation,
+  getMembers,
+  isMember,
+  isCreateur
+};</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-config_database.html">config/database</a></li><li><a href="module-controllers_conversationController.html">controllers/conversationController</a></li><li><a href="module-controllers_messageController.html">controllers/messageController</a></li><li><a href="module-db.html">db</a></li><li><a href="module-models_conversationMemberModel.html">models/conversationMemberModel</a></li><li><a href="module-models_conversationModel.html">models/conversationModel</a></li><li><a href="module-models_messageModel.html">models/messageModel</a></li><li><a href="module-models_messageReactionModel.html">models/messageReactionModel</a></li><li><a href="module-routes_conversationRoutes.html">routes/conversationRoutes</a></li><li><a href="module-routes_messageRoutes.html">routes/messageRoutes</a></li><li><a href="module-services_conversationService.html">services/conversationService</a></li><li><a href="module-services_messageService.html">services/messageService</a></li></ul><h3>Global</h3><ul><li><a href="global.html#adminMiddleware">adminMiddleware</a></li><li><a href="global.html#afficherPageRecherche">afficherPageRecherche</a></li><li><a href="global.html#apiRecherche">apiRecherche</a></li><li><a href="global.html#apiSuggestionsHashtags">apiSuggestionsHashtags</a></li><li><a href="global.html#apiTendances">apiTendances</a></li><li><a href="global.html#associerHashtagsPubli">associerHashtagsPubli</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#blockUser">blockUser</a></li><li><a href="global.html#bloquerUtilisateur">bloquerUtilisateur</a></li><li><a href="global.html#colonneExiste">colonneExiste</a></li><li><a href="global.html#construireLien">construireLien</a></li><li><a href="global.html#construireTexte">construireTexte</a></li><li><a href="global.html#countUnreadGroups">countUnreadGroups</a></li><li><a href="global.html#countUnreadMessageConversations">countUnreadMessageConversations</a></li><li><a href="global.html#countUnreadMessages">countUnreadMessages</a></li><li><a href="global.html#createCollage">createCollage</a></li><li><a href="global.html#createDuo">createDuo</a></li><li><a href="global.html#createMediaPost">createMediaPost</a></li><li><a href="global.html#createNotification">createNotification</a></li><li><a href="global.html#createProfile">createProfile</a></li><li><a href="global.html#createPublication">createPublication</a></li><li><a href="global.html#createRepost">createRepost</a></li><li><a href="global.html#creerNotification">creerNotification</a></li><li><a href="global.html#creerSignalement">creerSignalement</a></li><li><a href="global.html#db">db</a></li><li><a href="global.html#debloquerUtilisateur">debloquerUtilisateur</a></li><li><a href="global.html#deletePostByIdAndUser">deletePostByIdAndUser</a></li><li><a href="global.html#deleteRepost">deleteRepost</a></li><li><a href="global.html#deleteUploadedFile">deleteUploadedFile</a></li><li><a href="global.html#erreurMetier">erreurMetier</a></li><li><a href="global.html#erreurValidation">erreurValidation</a></li><li><a href="global.html#escapeHtml">escapeHtml</a></li><li><a href="global.html#escapeLike">escapeLike</a></li><li><a href="global.html#estBloque">estBloque</a></li><li><a href="global.html#estClientApiModerne">estClientApiModerne</a></li><li><a href="global.html#exists">exists</a></li><li><a href="global.html#existsUnread">existsUnread</a></li><li><a href="global.html#express">express</a></li><li><a href="global.html#extractHashtags">extractHashtags</a></li><li><a href="global.html#findAllPostsWithMedia">findAllPostsWithMedia</a></li><li><a href="global.html#findAuthor">findAuthor</a></li><li><a href="global.html#findById">findById</a></li><li><a href="global.html#findByUserId">findByUserId</a></li><li><a href="global.html#findOrCreateHashtag">findOrCreateHashtag</a></li><li><a href="global.html#findPostById">findPostById</a></li><li><a href="global.html#findPostsByUserId">findPostsByUserId</a></li><li><a href="global.html#findRemixChain">findRemixChain</a></li><li><a href="global.html#findRepost">findRepost</a></li><li><a href="global.html#findRepostedPubliIds">findRepostedPubliIds</a></li><li><a href="global.html#findWithOriginal">findWithOriginal</a></li><li><a href="global.html#formatProfileData">formatProfileData</a></li><li><a href="global.html#getAvatarMedia">getAvatarMedia</a></li><li><a href="global.html#getBlockedUsers">getBlockedUsers</a></li><li><a href="global.html#getCommentAuthor">getCommentAuthor</a></li><li><a href="global.html#getCommentInfo">getCommentInfo</a></li><li><a href="global.html#getGroupedByUser">getGroupedByUser</a></li><li><a href="global.html#getMessageAuthorIfVisible">getMessageAuthorIfVisible</a></li><li><a href="global.html#getMyNotifications">getMyNotifications</a></li><li><a href="global.html#getMyProfile">getMyProfile</a></li><li><a href="global.html#getProfileByPseudo">getProfileByPseudo</a></li><li><a href="global.html#getProfileByUserId">getProfileByUserId</a></li><li><a href="global.html#getPublicProfile">getPublicProfile</a></li><li><a href="global.html#getPublicationAuthor">getPublicationAuthor</a></li><li><a href="global.html#getPublicationsByHashtag">getPublicationsByHashtag</a></li><li><a href="global.html#getTendances">getTendances</a></li><li><a href="global.html#getVisiblePublicationsForProfile">getVisiblePublicationsForProfile</a></li><li><a href="global.html#handleAuthError">handleAuthError</a></li><li><a href="global.html#isCommentLikedBy">isCommentLikedBy</a></li><li><a href="global.html#isEnabled">isEnabled</a></li><li><a href="global.html#isHtmlRequest">isHtmlRequest</a></li><li><a href="global.html#isLikedBy">isLikedBy</a></li><li><a href="global.html#isRealJPEG">isRealJPEG</a></li><li><a href="global.html#linkifyHashtags">linkifyHashtags</a></li><li><a href="global.html#listerBloques">listerBloques</a></li><li><a href="global.html#markAllAsRead">markAllAsRead</a></li><li><a href="global.html#markAsRead">markAsRead</a></li><li><a href="global.html#markGroupAsRead">markGroupAsRead</a></li><li><a href="global.html#modifierStatutSignalement">modifierStatutSignalement</a></li><li><a href="global.html#notificationModel">notificationModel</a></li><li><a href="global.html#notificationService">notificationService</a></li><li><a href="global.html#notifierCommentaire">notifierCommentaire</a></li><li><a href="global.html#notifierLike">notifierLike</a></li><li><a href="global.html#notifierLikeCommentaire">notifierLikeCommentaire</a></li><li><a href="global.html#notifierReactionMessage">notifierReactionMessage</a></li><li><a href="global.html#obtenirPublicationsParHashtag">obtenirPublicationsParHashtag</a></li><li><a href="global.html#obtenirTendances">obtenirTendances</a></li><li><a href="global.html#rechercherTout">rechercherTout</a></li><li><a href="global.html#redirectToLogin">redirectToLogin</a></li><li><a href="global.html#repondreErreur">repondreErreur</a></li><li><a href="global.html#resolveDb">resolveDb</a></li><li><a href="global.html#resolveMediaSource">resolveMediaSource</a></li><li><a href="global.html#searchHashtags">searchHashtags</a></li><li><a href="global.html#setAvatar">setAvatar</a></li><li><a href="global.html#setEnabled">setEnabled</a></li><li><a href="global.html#sontBloques">sontBloques</a></li><li><a href="global.html#superAdminMiddleware">superAdminMiddleware</a></li><li><a href="global.html#supprimerPublication">supprimerPublication</a></li><li><a href="global.html#traiterHashtagsPublication">traiterHashtagsPublication</a></li><li><a href="global.html#trouverAuteurContenu">trouverAuteurContenu</a></li><li><a href="global.html#trouverAuteurOriginal">trouverAuteurOriginal</a></li><li><a href="global.html#trouverSignalementExistant">trouverSignalementExistant</a></li><li><a href="global.html#trouverSignalementParId">trouverSignalementParId</a></li><li><a href="global.html#trouverSignalements">trouverSignalements</a></li><li><a href="global.html#trouverSignalementsParAuteur">trouverSignalementsParAuteur</a></li><li><a href="global.html#unblockUser">unblockUser</a></li><li><a href="global.html#updateAvatar">updateAvatar</a></li><li><a href="global.html#updateCaption">updateCaption</a></li><li><a href="global.html#updateCommentsEnabled">updateCommentsEnabled</a></li><li><a href="global.html#updateMyProfile">updateMyProfile</a></li><li><a href="global.html#updateProfile">updateProfile</a></li><li><a href="global.html#validateEditedImage">validateEditedImage</a></li><li><a href="global.html#validateEditedVideo">validateEditedVideo</a></li><li><a href="global.html#validateMediaFile">validateMediaFile</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Tue Dec 22 2026 20:00:06 GMT+0100 (heure normale d’Europe centrale)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

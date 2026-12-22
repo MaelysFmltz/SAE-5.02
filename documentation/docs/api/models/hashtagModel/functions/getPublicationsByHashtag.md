@@ -2,7 +2,7 @@
 
 > **getPublicationsByHashtag**(`db`, `nom`, `idCurrentUser`): `any`[]
 
-Defined in: [models/hashtagModel.js:94](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/models/hashtagModel.js#L94)
+Defined in: [models/hashtagModel.js:94](https://github.com/MaelysFmltz/SAE-5.02/blob/afb3703496107f551593834b6e9d13723308e070/src/models/hashtagModel.js#L94)
 
 Récupère les publications associées à un hashtag en respectant scrupuleusement la visibilité :
 - Publication publique (visibilite = 1)

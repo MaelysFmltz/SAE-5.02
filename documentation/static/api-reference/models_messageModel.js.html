@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: models/messageModel.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: models/messageModel.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * Modèle Message
+ * Accès direct à la base pour la table Message :
+ * création d'un message, lecture des messages d'une conversation,
+ * marquage en lu.
+ *
+ * @module models/messageModel
+ */
+
+const db = require('../config/database');
+
+/**
+ * Enregistre un nouveau message dans une conversation et retourne la ligne
+ * complète telle qu'enregistrée (dateEnvoi générée par SQLite incluse) :
+ * le simple lastInsertRowid ne suffit pas au front pour afficher l'heure
+ * d'envoi sans recharger la page.
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Identifiant de l'auteur
+ * @param {string} contenu Texte déjà validé et nettoyé
+ * @returns {Object} Le message enregistré (idMessage, contenu, dateEnvoi, lu...)
+ */
+function createMessage(idConversation, idUser, contenu) {
+  const info = db.prepare(
+    'INSERT INTO Message (idConversation, idUser, contenu) VALUES (?, ?, ?)'
+  ).run(idConversation, idUser, contenu);
+
+  return getMessageById(info.lastInsertRowid);
+}
+
+/**
+ * Récupère les messages d'une conversation, triés du plus ancien au plus récent.
+ * apresIdMessage permet d'ignorer l'historique qu'un membre a effacé pour lui-même
+ * (seuls les messages d'identifiant strictement supérieur sont renvoyés).
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} [apresIdMessage=0] Ne renvoyer que les messages d'id strictement supérieur
+ * @returns {Object[]} Les messages, du plus ancien au plus récent
+ */
+function getMessagesByConversation(idConversation, apresIdMessage = 0) {
+  return db.prepare(
+    `SELECT idMessage, idConversation, idUser, contenu, dateEnvoi, lu, dateLecture, dateModification, supprime
+     FROM Message
+     WHERE idConversation = ? AND idMessage > ?
+     ORDER BY dateEnvoi ASC, idMessage ASC`
+  ).all(idConversation, apresIdMessage);
+}
+
+/**
+ * Récupère un message par son id
+ *
+ * @param {number} idMessage Identifiant du message
+ * @returns {Object|undefined} Le message, ou undefined s'il n'existe pas
+ */
+function getMessageById(idMessage) {
+  return db.prepare(
+    `SELECT idMessage, idConversation, idUser, contenu, dateEnvoi, lu, dateLecture, dateModification, supprime
+     FROM Message
+     WHERE idMessage = ?`
+  ).get(idMessage);
+}
+
+/**
+ * Remplace le contenu d'un message et marque sa date de modification
+ * (affichée côté front comme badge "modifié")
+ *
+ * @param {number} idMessage Identifiant du message
+ * @param {string} contenu Nouveau texte (déjà validé)
+ * @returns {Object} Le message mis à jour
+ */
+function updateContenu(idMessage, contenu) {
+  db.prepare(
+    `UPDATE Message SET contenu = ?, dateModification = CURRENT_TIMESTAMP WHERE idMessage = ?`
+  ).run(contenu, idMessage);
+  return getMessageById(idMessage);
+}
+
+/**
+ * Supprime "en douceur" un message : le contenu est effacé et le flag
+ * supprime posé, mais la ligne reste en base (trace "message supprimé"
+ * affichée côté front, à la place du contenu)
+ *
+ * @param {number} idMessage Identifiant du message
+ * @returns {Object} Le message marqué supprimé (contenu vide, supprime = 1)
+ */
+function softDeleteMessage(idMessage) {
+  db.transaction(() => {
+    db.prepare(
+      `UPDATE Message SET contenu = '', supprime = 1 WHERE idMessage = ?`
+    ).run(idMessage);
+    // Un message retiré ne garde pas ses réactions
+    db.prepare('DELETE FROM MessageReaction WHERE idMessage = ?').run(idMessage);
+  })();
+  return getMessageById(idMessage);
+}
+
+/**
+ * Marque comme lus tous les messages d'une conversation qui n'ont pas été
+ * envoyés par idUser (on ne marque jamais ses propres messages comme "lus par soi-même")
+ *
+ * @param {number} idConversation Identifiant de la conversation
+ * @param {number} idUser Utilisateur qui lit (ses propres messages ne sont pas touchés)
+ * @returns {Object} Résultat better-sqlite3 (changes = nombre de messages marqués)
+ */
+function markConversationAsRead(idConversation, idUser) {
+  return db.prepare(
+    `UPDATE Message
+     SET lu = 1, dateLecture = CURRENT_TIMESTAMP
+     WHERE idConversation = ? AND idUser != ? AND lu = 0`
+  ).run(idConversation, idUser);
+}
+
+module.exports = {
+  createMessage,
+  getMessagesByConversation,
+  getMessageById,
+  updateContenu,
+  softDeleteMessage,
+  markConversationAsRead
+};</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-config_database.html">config/database</a></li><li><a href="module-controllers_conversationController.html">controllers/conversationController</a></li><li><a href="module-controllers_messageController.html">controllers/messageController</a></li><li><a href="module-db.html">db</a></li><li><a href="module-models_conversationMemberModel.html">models/conversationMemberModel</a></li><li><a href="module-models_conversationModel.html">models/conversationModel</a></li><li><a href="module-models_messageModel.html">models/messageModel</a></li><li><a href="module-models_messageReactionModel.html">models/messageReactionModel</a></li><li><a href="module-routes_conversationRoutes.html">routes/conversationRoutes</a></li><li><a href="module-routes_messageRoutes.html">routes/messageRoutes</a></li><li><a href="module-services_conversationService.html">services/conversationService</a></li><li><a href="module-services_messageService.html">services/messageService</a></li></ul><h3>Global</h3><ul><li><a href="global.html#adminMiddleware">adminMiddleware</a></li><li><a href="global.html#afficherPageRecherche">afficherPageRecherche</a></li><li><a href="global.html#apiRecherche">apiRecherche</a></li><li><a href="global.html#apiSuggestionsHashtags">apiSuggestionsHashtags</a></li><li><a href="global.html#apiTendances">apiTendances</a></li><li><a href="global.html#associerHashtagsPubli">associerHashtagsPubli</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#blockUser">blockUser</a></li><li><a href="global.html#bloquerUtilisateur">bloquerUtilisateur</a></li><li><a href="global.html#colonneExiste">colonneExiste</a></li><li><a href="global.html#construireLien">construireLien</a></li><li><a href="global.html#construireTexte">construireTexte</a></li><li><a href="global.html#countUnreadGroups">countUnreadGroups</a></li><li><a href="global.html#countUnreadMessageConversations">countUnreadMessageConversations</a></li><li><a href="global.html#countUnreadMessages">countUnreadMessages</a></li><li><a href="global.html#createCollage">createCollage</a></li><li><a href="global.html#createDuo">createDuo</a></li><li><a href="global.html#createMediaPost">createMediaPost</a></li><li><a href="global.html#createNotification">createNotification</a></li><li><a href="global.html#createProfile">createProfile</a></li><li><a href="global.html#createPublication">createPublication</a></li><li><a href="global.html#createRepost">createRepost</a></li><li><a href="global.html#creerNotification">creerNotification</a></li><li><a href="global.html#creerSignalement">creerSignalement</a></li><li><a href="global.html#db">db</a></li><li><a href="global.html#debloquerUtilisateur">debloquerUtilisateur</a></li><li><a href="global.html#deletePostByIdAndUser">deletePostByIdAndUser</a></li><li><a href="global.html#deleteRepost">deleteRepost</a></li><li><a href="global.html#deleteUploadedFile">deleteUploadedFile</a></li><li><a href="global.html#erreurMetier">erreurMetier</a></li><li><a href="global.html#erreurValidation">erreurValidation</a></li><li><a href="global.html#escapeHtml">escapeHtml</a></li><li><a href="global.html#escapeLike">escapeLike</a></li><li><a href="global.html#estBloque">estBloque</a></li><li><a href="global.html#estClientApiModerne">estClientApiModerne</a></li><li><a href="global.html#exists">exists</a></li><li><a href="global.html#existsUnread">existsUnread</a></li><li><a href="global.html#express">express</a></li><li><a href="global.html#extractHashtags">extractHashtags</a></li><li><a href="global.html#findAllPostsWithMedia">findAllPostsWithMedia</a></li><li><a href="global.html#findAuthor">findAuthor</a></li><li><a href="global.html#findById">findById</a></li><li><a href="global.html#findByUserId">findByUserId</a></li><li><a href="global.html#findOrCreateHashtag">findOrCreateHashtag</a></li><li><a href="global.html#findPostById">findPostById</a></li><li><a href="global.html#findPostsByUserId">findPostsByUserId</a></li><li><a href="global.html#findRemixChain">findRemixChain</a></li><li><a href="global.html#findRepost">findRepost</a></li><li><a href="global.html#findRepostedPubliIds">findRepostedPubliIds</a></li><li><a href="global.html#findWithOriginal">findWithOriginal</a></li><li><a href="global.html#formatProfileData">formatProfileData</a></li><li><a href="global.html#getAvatarMedia">getAvatarMedia</a></li><li><a href="global.html#getBlockedUsers">getBlockedUsers</a></li><li><a href="global.html#getCommentAuthor">getCommentAuthor</a></li><li><a href="global.html#getCommentInfo">getCommentInfo</a></li><li><a href="global.html#getGroupedByUser">getGroupedByUser</a></li><li><a href="global.html#getMessageAuthorIfVisible">getMessageAuthorIfVisible</a></li><li><a href="global.html#getMyNotifications">getMyNotifications</a></li><li><a href="global.html#getMyProfile">getMyProfile</a></li><li><a href="global.html#getProfileByPseudo">getProfileByPseudo</a></li><li><a href="global.html#getProfileByUserId">getProfileByUserId</a></li><li><a href="global.html#getPublicProfile">getPublicProfile</a></li><li><a href="global.html#getPublicationAuthor">getPublicationAuthor</a></li><li><a href="global.html#getPublicationsByHashtag">getPublicationsByHashtag</a></li><li><a href="global.html#getTendances">getTendances</a></li><li><a href="global.html#getVisiblePublicationsForProfile">getVisiblePublicationsForProfile</a></li><li><a href="global.html#handleAuthError">handleAuthError</a></li><li><a href="global.html#isCommentLikedBy">isCommentLikedBy</a></li><li><a href="global.html#isEnabled">isEnabled</a></li><li><a href="global.html#isHtmlRequest">isHtmlRequest</a></li><li><a href="global.html#isLikedBy">isLikedBy</a></li><li><a href="global.html#isRealJPEG">isRealJPEG</a></li><li><a href="global.html#linkifyHashtags">linkifyHashtags</a></li><li><a href="global.html#listerBloques">listerBloques</a></li><li><a href="global.html#markAllAsRead">markAllAsRead</a></li><li><a href="global.html#markAsRead">markAsRead</a></li><li><a href="global.html#markGroupAsRead">markGroupAsRead</a></li><li><a href="global.html#modifierStatutSignalement">modifierStatutSignalement</a></li><li><a href="global.html#notificationModel">notificationModel</a></li><li><a href="global.html#notificationService">notificationService</a></li><li><a href="global.html#notifierCommentaire">notifierCommentaire</a></li><li><a href="global.html#notifierLike">notifierLike</a></li><li><a href="global.html#notifierLikeCommentaire">notifierLikeCommentaire</a></li><li><a href="global.html#notifierReactionMessage">notifierReactionMessage</a></li><li><a href="global.html#obtenirPublicationsParHashtag">obtenirPublicationsParHashtag</a></li><li><a href="global.html#obtenirTendances">obtenirTendances</a></li><li><a href="global.html#rechercherTout">rechercherTout</a></li><li><a href="global.html#redirectToLogin">redirectToLogin</a></li><li><a href="global.html#repondreErreur">repondreErreur</a></li><li><a href="global.html#resolveDb">resolveDb</a></li><li><a href="global.html#resolveMediaSource">resolveMediaSource</a></li><li><a href="global.html#searchHashtags">searchHashtags</a></li><li><a href="global.html#setAvatar">setAvatar</a></li><li><a href="global.html#setEnabled">setEnabled</a></li><li><a href="global.html#sontBloques">sontBloques</a></li><li><a href="global.html#superAdminMiddleware">superAdminMiddleware</a></li><li><a href="global.html#supprimerPublication">supprimerPublication</a></li><li><a href="global.html#traiterHashtagsPublication">traiterHashtagsPublication</a></li><li><a href="global.html#trouverAuteurContenu">trouverAuteurContenu</a></li><li><a href="global.html#trouverAuteurOriginal">trouverAuteurOriginal</a></li><li><a href="global.html#trouverSignalementExistant">trouverSignalementExistant</a></li><li><a href="global.html#trouverSignalementParId">trouverSignalementParId</a></li><li><a href="global.html#trouverSignalements">trouverSignalements</a></li><li><a href="global.html#trouverSignalementsParAuteur">trouverSignalementsParAuteur</a></li><li><a href="global.html#unblockUser">unblockUser</a></li><li><a href="global.html#updateAvatar">updateAvatar</a></li><li><a href="global.html#updateCaption">updateCaption</a></li><li><a href="global.html#updateCommentsEnabled">updateCommentsEnabled</a></li><li><a href="global.html#updateMyProfile">updateMyProfile</a></li><li><a href="global.html#updateProfile">updateProfile</a></li><li><a href="global.html#validateEditedImage">validateEditedImage</a></li><li><a href="global.html#validateEditedVideo">validateEditedVideo</a></li><li><a href="global.html#validateMediaFile">validateMediaFile</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Tue Dec 22 2026 20:00:06 GMT+0100 (heure normale d’Europe centrale)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

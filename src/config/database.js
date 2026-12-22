@@ -29,7 +29,7 @@ if (dbPath !== ':memory:') {
 /**
  * Instance active de la base de données SQLite.
  * Les clés étrangères (`foreign_keys`) sont activées systématiquement à l'ouverture.
- * @type {import('better-sqlite3').Database}
+ * @type {Database}
  */
 const db = new Database(dbPath);
 db.pragma('foreign_keys = ON');

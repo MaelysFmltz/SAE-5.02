@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: models/reportModel.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: models/reportModel.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * Vérifie si une colonne existe dans une table donnée.
+ */
+function colonneExiste(db, table, nomColonne) {
+    try {
+        const colonnes = db.prepare(`PRAGMA table_info(${table})`).all();
+        return colonnes.some(c => c.name === nomColonne);
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Crée un signalement pour tout type de contenu.
+ */
+function creerSignalement(db, idUserAuteur, typeContenu, idContenu, motif) {
+    const requete = db.prepare(`
+        INSERT INTO Signalement (
+            idUserAuteur,
+            typeContenu,
+            idContenu,
+            motif
+        )
+        VALUES (?, ?, ?, ?)
+    `);
+
+    const resultat = requete.run(
+        idUserAuteur,
+        typeContenu,
+        idContenu,
+        motif
+    );
+
+    return resultat.lastInsertRowid;
+}
+
+/**
+ * Recherche un signalement par son ID.
+ */
+function trouverSignalementParId(db, idSignalement) {
+    const avecPseudo = colonneExiste(db, 'Utilisateur', 'pseudo');
+
+    if (avecPseudo) {
+        return db.prepare(`
+            SELECT
+                s.*,
+                u.pseudo AS auteurPseudo
+            FROM Signalement s
+            LEFT JOIN Utilisateur u ON s.idUserAuteur = u.idUser
+            WHERE s.idSignalement = ?
+        `).get(idSignalement);
+    }
+
+    return db.prepare(`
+        SELECT *
+        FROM Signalement
+        WHERE idSignalement = ?
+    `).get(idSignalement);
+}
+
+/**
+ * Récupère tous les signalements pour la modération.
+ */
+function trouverSignalements(db) {
+    const avecPseudo = colonneExiste(db, 'Utilisateur', 'pseudo');
+
+    if (avecPseudo) {
+        return db.prepare(`
+            SELECT
+                s.*,
+                u.pseudo AS auteurPseudo
+            FROM Signalement s
+            LEFT JOIN Utilisateur u ON s.idUserAuteur = u.idUser
+            ORDER BY 
+                CASE s.statut 
+                    WHEN 'en_attente' THEN 1 
+                    ELSE 2 
+                END,
+                s.dateSignalement DESC
+        `).all();
+    }
+
+    return db.prepare(`
+        SELECT *
+        FROM Signalement
+        ORDER BY 
+            CASE statut 
+                WHEN 'en_attente' THEN 1 
+                ELSE 2 
+            END,
+            dateSignalement DESC
+    `).all();
+}
+
+/**
+ * Récupère les tickets créés par un utilisateur spécifique.
+ */
+function trouverSignalementsParAuteur(db, idUserAuteur) {
+    return db.prepare(`
+        SELECT *
+        FROM Signalement
+        WHERE idUserAuteur = ?
+        ORDER BY dateSignalement DESC
+    `).all(idUserAuteur);
+}
+
+/**
+ * Vérifie si un utilisateur a déjà signalé ce contenu.
+ */
+function trouverSignalementExistant(db, idUserAuteur, typeContenu, idContenu) {
+    return db.prepare(`
+        SELECT idSignalement
+        FROM Signalement
+        WHERE idUserAuteur = ?
+          AND typeContenu = ?
+          AND idContenu = ?
+    `).get(idUserAuteur, typeContenu, idContenu);
+}
+
+/**
+ * Met à jour le statut du ticket (compatible schéma standard et étendu).
+ */
+function modifierStatutSignalement(db, idSignalement, statut, idModerateur = null) {
+    const supporteModerateur = colonneExiste(db, 'Signalement', 'idModerateur');
+
+    if (supporteModerateur &amp;&amp; idModerateur !== null) {
+        return db.prepare(`
+            UPDATE Signalement
+            SET statut = ?,
+                idModerateur = ?,
+                dateTraitement = CURRENT_TIMESTAMP
+            WHERE idSignalement = ?
+        `).run(statut, idModerateur, idSignalement);
+    }
+
+    return db.prepare(`
+        UPDATE Signalement
+        SET statut = ?
+        WHERE idSignalement = ?
+    `).run(statut, idSignalement);
+}
+
+/**
+ * Récupère l'auteur du contenu signalé selon le type d'entité.
+ */
+function trouverAuteurContenu(db, typeContenu, idContenu) {
+    try {
+        switch (typeContenu) {
+            case 'publication': {
+                const row = db.prepare('SELECT idUser FROM Publication WHERE idPubli = ?').get(idContenu);
+                return row ? row.idUser : null;
+            }
+            case 'commentaire': {
+                const row = db.prepare('SELECT idUser FROM Commentaire WHERE idComm = ?').get(idContenu);
+                return row ? row.idUser : null;
+            }
+            case 'utilisateur':
+                return idContenu;
+            case 'media': {
+                const row = db.prepare(`
+                    SELECT p.idUser 
+                    FROM Media m 
+                    JOIN Publication p ON m.idPubli = p.idPubli 
+                    WHERE m.idMedia = ?
+                `).get(idContenu);
+                return row ? row.idUser : null;
+            }
+            case 'message': {
+                // Détection de la colonne d'expéditeur existante dans la table Message
+                const colonnes = db.prepare('PRAGMA table_info(Message)').all().map(c => c.name);
+                let colNom = null;
+
+                if (colonnes.includes('idUser')) {
+                    colNom = 'idUser';
+                } else if (colonnes.includes('idUserExpediteur')) {
+                    colNom = 'idUserExpediteur';
+                } else if (colonnes.includes('idExpediteur')) {
+                    colNom = 'idExpediteur';
+                }
+
+                if (!colNom) return null;
+
+                const row = db.prepare(`SELECT ${colNom} AS idUser FROM Message WHERE idMessage = ?`).get(idContenu);
+                return row ? row.idUser : null;
+            }
+            default:
+                return null;
+        }
+    } catch (err) {
+        console.error(`Erreur lors de la récupération de l'auteur pour ${typeContenu} #${idContenu} :`, err);
+        return null;
+    }
+}
+
+module.exports = {
+    creerSignalement,
+    trouverSignalementParId,
+    trouverSignalements,
+    trouverSignalementsParAuteur,
+    trouverSignalementExistant,
+    modifierStatutSignalement,
+    trouverAuteurContenu
+};</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-config_database.html">config/database</a></li><li><a href="module-controllers_conversationController.html">controllers/conversationController</a></li><li><a href="module-controllers_messageController.html">controllers/messageController</a></li><li><a href="module-db.html">db</a></li><li><a href="module-models_conversationMemberModel.html">models/conversationMemberModel</a></li><li><a href="module-models_conversationModel.html">models/conversationModel</a></li><li><a href="module-models_messageModel.html">models/messageModel</a></li><li><a href="module-models_messageReactionModel.html">models/messageReactionModel</a></li><li><a href="module-routes_conversationRoutes.html">routes/conversationRoutes</a></li><li><a href="module-routes_messageRoutes.html">routes/messageRoutes</a></li><li><a href="module-services_conversationService.html">services/conversationService</a></li><li><a href="module-services_messageService.html">services/messageService</a></li></ul><h3>Global</h3><ul><li><a href="global.html#adminMiddleware">adminMiddleware</a></li><li><a href="global.html#afficherPageRecherche">afficherPageRecherche</a></li><li><a href="global.html#apiRecherche">apiRecherche</a></li><li><a href="global.html#apiSuggestionsHashtags">apiSuggestionsHashtags</a></li><li><a href="global.html#apiTendances">apiTendances</a></li><li><a href="global.html#associerHashtagsPubli">associerHashtagsPubli</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#blockUser">blockUser</a></li><li><a href="global.html#bloquerUtilisateur">bloquerUtilisateur</a></li><li><a href="global.html#colonneExiste">colonneExiste</a></li><li><a href="global.html#construireLien">construireLien</a></li><li><a href="global.html#construireTexte">construireTexte</a></li><li><a href="global.html#countUnreadGroups">countUnreadGroups</a></li><li><a href="global.html#countUnreadMessageConversations">countUnreadMessageConversations</a></li><li><a href="global.html#countUnreadMessages">countUnreadMessages</a></li><li><a href="global.html#createCollage">createCollage</a></li><li><a href="global.html#createDuo">createDuo</a></li><li><a href="global.html#createMediaPost">createMediaPost</a></li><li><a href="global.html#createNotification">createNotification</a></li><li><a href="global.html#createProfile">createProfile</a></li><li><a href="global.html#createPublication">createPublication</a></li><li><a href="global.html#createRepost">createRepost</a></li><li><a href="global.html#creerNotification">creerNotification</a></li><li><a href="global.html#creerSignalement">creerSignalement</a></li><li><a href="global.html#db">db</a></li><li><a href="global.html#debloquerUtilisateur">debloquerUtilisateur</a></li><li><a href="global.html#deletePostByIdAndUser">deletePostByIdAndUser</a></li><li><a href="global.html#deleteRepost">deleteRepost</a></li><li><a href="global.html#deleteUploadedFile">deleteUploadedFile</a></li><li><a href="global.html#erreurMetier">erreurMetier</a></li><li><a href="global.html#erreurValidation">erreurValidation</a></li><li><a href="global.html#escapeHtml">escapeHtml</a></li><li><a href="global.html#escapeLike">escapeLike</a></li><li><a href="global.html#estBloque">estBloque</a></li><li><a href="global.html#estClientApiModerne">estClientApiModerne</a></li><li><a href="global.html#exists">exists</a></li><li><a href="global.html#existsUnread">existsUnread</a></li><li><a href="global.html#express">express</a></li><li><a href="global.html#extractHashtags">extractHashtags</a></li><li><a href="global.html#findAllPostsWithMedia">findAllPostsWithMedia</a></li><li><a href="global.html#findAuthor">findAuthor</a></li><li><a href="global.html#findById">findById</a></li><li><a href="global.html#findByUserId">findByUserId</a></li><li><a href="global.html#findOrCreateHashtag">findOrCreateHashtag</a></li><li><a href="global.html#findPostById">findPostById</a></li><li><a href="global.html#findPostsByUserId">findPostsByUserId</a></li><li><a href="global.html#findRemixChain">findRemixChain</a></li><li><a href="global.html#findRepost">findRepost</a></li><li><a href="global.html#findRepostedPubliIds">findRepostedPubliIds</a></li><li><a href="global.html#findWithOriginal">findWithOriginal</a></li><li><a href="global.html#formatProfileData">formatProfileData</a></li><li><a href="global.html#getAvatarMedia">getAvatarMedia</a></li><li><a href="global.html#getBlockedUsers">getBlockedUsers</a></li><li><a href="global.html#getCommentAuthor">getCommentAuthor</a></li><li><a href="global.html#getCommentInfo">getCommentInfo</a></li><li><a href="global.html#getGroupedByUser">getGroupedByUser</a></li><li><a href="global.html#getMessageAuthorIfVisible">getMessageAuthorIfVisible</a></li><li><a href="global.html#getMyNotifications">getMyNotifications</a></li><li><a href="global.html#getMyProfile">getMyProfile</a></li><li><a href="global.html#getProfileByPseudo">getProfileByPseudo</a></li><li><a href="global.html#getProfileByUserId">getProfileByUserId</a></li><li><a href="global.html#getPublicProfile">getPublicProfile</a></li><li><a href="global.html#getPublicationAuthor">getPublicationAuthor</a></li><li><a href="global.html#getPublicationsByHashtag">getPublicationsByHashtag</a></li><li><a href="global.html#getTendances">getTendances</a></li><li><a href="global.html#getVisiblePublicationsForProfile">getVisiblePublicationsForProfile</a></li><li><a href="global.html#handleAuthError">handleAuthError</a></li><li><a href="global.html#isCommentLikedBy">isCommentLikedBy</a></li><li><a href="global.html#isEnabled">isEnabled</a></li><li><a href="global.html#isHtmlRequest">isHtmlRequest</a></li><li><a href="global.html#isLikedBy">isLikedBy</a></li><li><a href="global.html#isRealJPEG">isRealJPEG</a></li><li><a href="global.html#linkifyHashtags">linkifyHashtags</a></li><li><a href="global.html#listerBloques">listerBloques</a></li><li><a href="global.html#markAllAsRead">markAllAsRead</a></li><li><a href="global.html#markAsRead">markAsRead</a></li><li><a href="global.html#markGroupAsRead">markGroupAsRead</a></li><li><a href="global.html#modifierStatutSignalement">modifierStatutSignalement</a></li><li><a href="global.html#notificationModel">notificationModel</a></li><li><a href="global.html#notificationService">notificationService</a></li><li><a href="global.html#notifierCommentaire">notifierCommentaire</a></li><li><a href="global.html#notifierLike">notifierLike</a></li><li><a href="global.html#notifierLikeCommentaire">notifierLikeCommentaire</a></li><li><a href="global.html#notifierReactionMessage">notifierReactionMessage</a></li><li><a href="global.html#obtenirPublicationsParHashtag">obtenirPublicationsParHashtag</a></li><li><a href="global.html#obtenirTendances">obtenirTendances</a></li><li><a href="global.html#rechercherTout">rechercherTout</a></li><li><a href="global.html#redirectToLogin">redirectToLogin</a></li><li><a href="global.html#repondreErreur">repondreErreur</a></li><li><a href="global.html#resolveDb">resolveDb</a></li><li><a href="global.html#resolveMediaSource">resolveMediaSource</a></li><li><a href="global.html#searchHashtags">searchHashtags</a></li><li><a href="global.html#setAvatar">setAvatar</a></li><li><a href="global.html#setEnabled">setEnabled</a></li><li><a href="global.html#sontBloques">sontBloques</a></li><li><a href="global.html#superAdminMiddleware">superAdminMiddleware</a></li><li><a href="global.html#supprimerPublication">supprimerPublication</a></li><li><a href="global.html#traiterHashtagsPublication">traiterHashtagsPublication</a></li><li><a href="global.html#trouverAuteurContenu">trouverAuteurContenu</a></li><li><a href="global.html#trouverAuteurOriginal">trouverAuteurOriginal</a></li><li><a href="global.html#trouverSignalementExistant">trouverSignalementExistant</a></li><li><a href="global.html#trouverSignalementParId">trouverSignalementParId</a></li><li><a href="global.html#trouverSignalements">trouverSignalements</a></li><li><a href="global.html#trouverSignalementsParAuteur">trouverSignalementsParAuteur</a></li><li><a href="global.html#unblockUser">unblockUser</a></li><li><a href="global.html#updateAvatar">updateAvatar</a></li><li><a href="global.html#updateCaption">updateCaption</a></li><li><a href="global.html#updateCommentsEnabled">updateCommentsEnabled</a></li><li><a href="global.html#updateMyProfile">updateMyProfile</a></li><li><a href="global.html#updateProfile">updateProfile</a></li><li><a href="global.html#validateEditedImage">validateEditedImage</a></li><li><a href="global.html#validateEditedVideo">validateEditedVideo</a></li><li><a href="global.html#validateMediaFile">validateMediaFile</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Tue Dec 22 2026 20:00:06 GMT+0100 (heure normale d’Europe centrale)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

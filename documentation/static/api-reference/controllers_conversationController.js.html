@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: controllers/conversationController.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: controllers/conversationController.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * Controller Conversation
+ * Reçoit les requêtes HTTP liées aux conversations, délègue à
+ * conversationService, et renvoie le code de statut approprié.
+ * Les erreurs (err.status) sont converties en réponse par repondreErreur.
+ *
+ * @module controllers/conversationController
+ */
+
+const { repondreErreur } = require('../utils/httpErrors');
+const conversationService = require('../services/conversationService');
+
+/**
+ * Parse un idConversation de route en entier valide, ou lève une erreur 400.
+ *
+ * @param {string} raw Valeur de req.params.idConversation
+ * @returns {number} L'identifiant (erreur 400 si invalide)
+ */
+function parseIdConversation(raw) {
+  const idConversation = Number(raw);
+
+  if (!Number.isInteger(idConversation) || idConversation &lt;= 0) {
+    const err = new Error('Identifiant de conversation invalide');
+    err.status = 400;
+    throw err;
+  }
+
+  return idConversation;
+}
+
+/**
+ * GET /api/conversations
+ * Liste des conversations de l'utilisateur connecté.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise&lt;Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
+ */
+async function getMyConversations(req, res) {
+  try {
+    const conversations = await conversationService.getMyConversations(req.user.idUser);
+    return res.status(200).json(conversations);
+  } catch (err) {
+    return repondreErreur(res, err, 'Erreur conversation');
+  }
+}
+
+/**
+ * POST /api/conversations/direct   corps : { idUserDestinataire }
+ * Ouvre une conversation privée (ou réutilise celle qui existe déjà) ;
+ * répond 201 avec { idConversation }.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise&lt;Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
+ */
+async function createDirect(req, res) {
+  try {
+    const { idUserDestinataire } = req.body;
+    const idConversation = await conversationService.createDirectConversation(
+      req.user.idUser,
+      idUserDestinataire
+    );
+    return res.status(201).json({ idConversation });
+  } catch (err) {
+    return repondreErreur(res, err, 'Erreur conversation');
+  }
+}
+
+/**
+ * POST /api/conversations/group   corps : { membres: [idUser...], titreGroupe? }
+ * Crée un groupe dont l'utilisateur connecté devient le chef ;
+ * répond 201 avec { idConversation }.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise&lt;Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
+ */
+async function createGroup(req, res) {
+  try {
+    const { membres, titreGroupe } = req.body;
+    const idConversation = await conversationService.createGroupConversation(
+      req.user.idUser,
+      membres,
+      titreGroupe
+    );
+    return res.status(201).json({ idConversation });
+  } catch (err) {
+    return repondreErreur(res, err, 'Erreur conversation');
+  }
+}
+
+/**
+ * GET /api/conversations/:idConversation/members
+ * Renvoie { membres } (réservé aux membres de la conversation).
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise&lt;Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
+ */
+async function getMembers(req, res) {
+  try {
+    const idConversation = parseIdConversation(req.params.idConversation);
+    const membres = await conversationService.getConversationMembers(idConversation, req.user.idUser);
+    return res.status(200).json({ membres });
+  } catch (err) {
+    return repondreErreur(res, err, 'Erreur conversation');
+  }
+}
+
+/**
+ * POST /api/conversations/:idConversation/members   corps : { idUsers: [...] }
+ * Ajoute des participants au groupe (chef uniquement) ; renvoie { membres }.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise&lt;Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
+ */
+async function addParticipants(req, res) {
+  try {
+    const idConversation = parseIdConversation(req.params.idConversation);
+    const { idUsers } = req.body;
+
+    const membres = await conversationService.addParticipants(
+      idConversation,
+      req.user.idUser,
+      idUsers
+    );
+
+    return res.status(200).json({ membres });
+  } catch (err) {
+    return repondreErreur(res, err, 'Erreur conversation');
+  }
+}
+
+/**
+ * DELETE /api/conversations/:idConversation/members/:idUser
+ * Retire un membre du groupe (chef uniquement) ; renvoie { membres }.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise&lt;Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
+ */
+async function removeParticipant(req, res) {
+  try {
+    const idConversation = parseIdConversation(req.params.idConversation);
+    const idUser = Number(req.params.idUser);
+
+    const membres = await conversationService.removeParticipant(
+      idConversation,
+      req.user.idUser,
+      idUser
+    );
+
+    return res.status(200).json({ membres });
+  } catch (err) {
+    return repondreErreur(res, err, 'Erreur conversation');
+  }
+}
+
+/**
+ * PUT /api/conversations/:idConversation   corps : { titreGroupe }
+ * Renomme le groupe (chef uniquement) ; renvoie { titreGroupe } nettoyé.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise&lt;Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
+ */
+async function renameGroup(req, res) {
+  try {
+    const idConversation = parseIdConversation(req.params.idConversation);
+    const { titreGroupe } = req.body;
+
+    const nouveauTitre = await conversationService.renameGroup(
+      idConversation,
+      req.user.idUser,
+      titreGroupe
+    );
+
+    return res.status(200).json({ titreGroupe: nouveauTitre });
+  } catch (err) {
+    return repondreErreur(res, err, 'Erreur conversation');
+  }
+}
+
+/**
+ * DELETE /api/conversations/:idConversation
+ * Groupe : le chef le supprime pour tout le monde.
+ * Conversation directe : retirée de la liste de l'utilisateur seulement.
+ * Le champ « resultat » ('supprimee' ou 'masquee') indique ce qui a été fait.
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise&lt;Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
+ */
+async function deleteConversation(req, res) {
+  try {
+    const idConversation = parseIdConversation(req.params.idConversation);
+    const resultat = await conversationService.deleteConversation(idConversation, req.user.idUser);
+    return res.status(200).json({
+      message: resultat === 'masquee'
+        ? 'Conversation supprimée de votre liste'
+        : 'Conversation supprimée',
+      resultat
+    });
+  } catch (err) {
+    return repondreErreur(res, err, 'Erreur conversation');
+  }
+}
+
+/**
+ * POST /api/conversations/:idConversation/masquer
+ * Retire la conversation de sa propre liste et efface l'historique pour soi seul
+ * (les autres membres ne voient aucun changement).
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise&lt;Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
+ */
+async function masquerConversation(req, res) {
+  try {
+    const idConversation = parseIdConversation(req.params.idConversation);
+    await conversationService.masquerConversation(idConversation, req.user.idUser);
+    return res.status(200).json({ message: 'Conversation supprimée de votre liste', resultat: 'masquee' });
+  } catch (err) {
+    return repondreErreur(res, err, 'Erreur conversation');
+  }
+}
+
+/**
+ * POST /api/conversations/:idConversation/leave
+ * Quitter un groupe (impossible pour le chef, qui doit le supprimer).
+ *
+ * @param {Object} req Requête Express (req.params, req.body, req.user.idUser posé par authMiddleware)
+ * @param {Object} res Réponse Express
+ * @returns {Promise&lt;Object>} La réponse JSON envoyée (ou l'erreur via repondreErreur)
+ */
+async function leaveGroup(req, res) {
+  try {
+    const idConversation = parseIdConversation(req.params.idConversation);
+    await conversationService.leaveGroup(idConversation, req.user.idUser);
+    return res.status(200).json({ message: 'Vous avez quitté le groupe' });
+  } catch (err) {
+    return repondreErreur(res, err, 'Erreur conversation');
+  }
+}
+
+module.exports = {
+  masquerConversation,
+  getMyConversations,
+  createDirect,
+  createGroup,
+  getMembers,
+  addParticipants,
+  removeParticipant,
+  renameGroup,
+  deleteConversation,
+  leaveGroup
+};
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-config_database.html">config/database</a></li><li><a href="module-controllers_conversationController.html">controllers/conversationController</a></li><li><a href="module-controllers_messageController.html">controllers/messageController</a></li><li><a href="module-db.html">db</a></li><li><a href="module-models_conversationMemberModel.html">models/conversationMemberModel</a></li><li><a href="module-models_conversationModel.html">models/conversationModel</a></li><li><a href="module-models_messageModel.html">models/messageModel</a></li><li><a href="module-models_messageReactionModel.html">models/messageReactionModel</a></li><li><a href="module-routes_conversationRoutes.html">routes/conversationRoutes</a></li><li><a href="module-routes_messageRoutes.html">routes/messageRoutes</a></li><li><a href="module-services_conversationService.html">services/conversationService</a></li><li><a href="module-services_messageService.html">services/messageService</a></li></ul><h3>Global</h3><ul><li><a href="global.html#adminMiddleware">adminMiddleware</a></li><li><a href="global.html#afficherPageRecherche">afficherPageRecherche</a></li><li><a href="global.html#apiRecherche">apiRecherche</a></li><li><a href="global.html#apiSuggestionsHashtags">apiSuggestionsHashtags</a></li><li><a href="global.html#apiTendances">apiTendances</a></li><li><a href="global.html#associerHashtagsPubli">associerHashtagsPubli</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#blockUser">blockUser</a></li><li><a href="global.html#bloquerUtilisateur">bloquerUtilisateur</a></li><li><a href="global.html#colonneExiste">colonneExiste</a></li><li><a href="global.html#construireLien">construireLien</a></li><li><a href="global.html#construireTexte">construireTexte</a></li><li><a href="global.html#countUnreadGroups">countUnreadGroups</a></li><li><a href="global.html#countUnreadMessageConversations">countUnreadMessageConversations</a></li><li><a href="global.html#countUnreadMessages">countUnreadMessages</a></li><li><a href="global.html#createCollage">createCollage</a></li><li><a href="global.html#createDuo">createDuo</a></li><li><a href="global.html#createMediaPost">createMediaPost</a></li><li><a href="global.html#createNotification">createNotification</a></li><li><a href="global.html#createProfile">createProfile</a></li><li><a href="global.html#createPublication">createPublication</a></li><li><a href="global.html#createRepost">createRepost</a></li><li><a href="global.html#creerNotification">creerNotification</a></li><li><a href="global.html#creerSignalement">creerSignalement</a></li><li><a href="global.html#db">db</a></li><li><a href="global.html#debloquerUtilisateur">debloquerUtilisateur</a></li><li><a href="global.html#deletePostByIdAndUser">deletePostByIdAndUser</a></li><li><a href="global.html#deleteRepost">deleteRepost</a></li><li><a href="global.html#deleteUploadedFile">deleteUploadedFile</a></li><li><a href="global.html#erreurMetier">erreurMetier</a></li><li><a href="global.html#erreurValidation">erreurValidation</a></li><li><a href="global.html#escapeHtml">escapeHtml</a></li><li><a href="global.html#escapeLike">escapeLike</a></li><li><a href="global.html#estBloque">estBloque</a></li><li><a href="global.html#estClientApiModerne">estClientApiModerne</a></li><li><a href="global.html#exists">exists</a></li><li><a href="global.html#existsUnread">existsUnread</a></li><li><a href="global.html#express">express</a></li><li><a href="global.html#extractHashtags">extractHashtags</a></li><li><a href="global.html#findAllPostsWithMedia">findAllPostsWithMedia</a></li><li><a href="global.html#findAuthor">findAuthor</a></li><li><a href="global.html#findById">findById</a></li><li><a href="global.html#findByUserId">findByUserId</a></li><li><a href="global.html#findOrCreateHashtag">findOrCreateHashtag</a></li><li><a href="global.html#findPostById">findPostById</a></li><li><a href="global.html#findPostsByUserId">findPostsByUserId</a></li><li><a href="global.html#findRemixChain">findRemixChain</a></li><li><a href="global.html#findRepost">findRepost</a></li><li><a href="global.html#findRepostedPubliIds">findRepostedPubliIds</a></li><li><a href="global.html#findWithOriginal">findWithOriginal</a></li><li><a href="global.html#formatProfileData">formatProfileData</a></li><li><a href="global.html#getAvatarMedia">getAvatarMedia</a></li><li><a href="global.html#getBlockedUsers">getBlockedUsers</a></li><li><a href="global.html#getCommentAuthor">getCommentAuthor</a></li><li><a href="global.html#getCommentInfo">getCommentInfo</a></li><li><a href="global.html#getGroupedByUser">getGroupedByUser</a></li><li><a href="global.html#getMessageAuthorIfVisible">getMessageAuthorIfVisible</a></li><li><a href="global.html#getMyNotifications">getMyNotifications</a></li><li><a href="global.html#getMyProfile">getMyProfile</a></li><li><a href="global.html#getProfileByPseudo">getProfileByPseudo</a></li><li><a href="global.html#getProfileByUserId">getProfileByUserId</a></li><li><a href="global.html#getPublicProfile">getPublicProfile</a></li><li><a href="global.html#getPublicationAuthor">getPublicationAuthor</a></li><li><a href="global.html#getPublicationsByHashtag">getPublicationsByHashtag</a></li><li><a href="global.html#getTendances">getTendances</a></li><li><a href="global.html#getVisiblePublicationsForProfile">getVisiblePublicationsForProfile</a></li><li><a href="global.html#handleAuthError">handleAuthError</a></li><li><a href="global.html#isCommentLikedBy">isCommentLikedBy</a></li><li><a href="global.html#isEnabled">isEnabled</a></li><li><a href="global.html#isHtmlRequest">isHtmlRequest</a></li><li><a href="global.html#isLikedBy">isLikedBy</a></li><li><a href="global.html#isRealJPEG">isRealJPEG</a></li><li><a href="global.html#linkifyHashtags">linkifyHashtags</a></li><li><a href="global.html#listerBloques">listerBloques</a></li><li><a href="global.html#markAllAsRead">markAllAsRead</a></li><li><a href="global.html#markAsRead">markAsRead</a></li><li><a href="global.html#markGroupAsRead">markGroupAsRead</a></li><li><a href="global.html#modifierStatutSignalement">modifierStatutSignalement</a></li><li><a href="global.html#notificationModel">notificationModel</a></li><li><a href="global.html#notificationService">notificationService</a></li><li><a href="global.html#notifierCommentaire">notifierCommentaire</a></li><li><a href="global.html#notifierLike">notifierLike</a></li><li><a href="global.html#notifierLikeCommentaire">notifierLikeCommentaire</a></li><li><a href="global.html#notifierReactionMessage">notifierReactionMessage</a></li><li><a href="global.html#obtenirPublicationsParHashtag">obtenirPublicationsParHashtag</a></li><li><a href="global.html#obtenirTendances">obtenirTendances</a></li><li><a href="global.html#rechercherTout">rechercherTout</a></li><li><a href="global.html#redirectToLogin">redirectToLogin</a></li><li><a href="global.html#repondreErreur">repondreErreur</a></li><li><a href="global.html#resolveDb">resolveDb</a></li><li><a href="global.html#resolveMediaSource">resolveMediaSource</a></li><li><a href="global.html#searchHashtags">searchHashtags</a></li><li><a href="global.html#setAvatar">setAvatar</a></li><li><a href="global.html#setEnabled">setEnabled</a></li><li><a href="global.html#sontBloques">sontBloques</a></li><li><a href="global.html#superAdminMiddleware">superAdminMiddleware</a></li><li><a href="global.html#supprimerPublication">supprimerPublication</a></li><li><a href="global.html#traiterHashtagsPublication">traiterHashtagsPublication</a></li><li><a href="global.html#trouverAuteurContenu">trouverAuteurContenu</a></li><li><a href="global.html#trouverAuteurOriginal">trouverAuteurOriginal</a></li><li><a href="global.html#trouverSignalementExistant">trouverSignalementExistant</a></li><li><a href="global.html#trouverSignalementParId">trouverSignalementParId</a></li><li><a href="global.html#trouverSignalements">trouverSignalements</a></li><li><a href="global.html#trouverSignalementsParAuteur">trouverSignalementsParAuteur</a></li><li><a href="global.html#unblockUser">unblockUser</a></li><li><a href="global.html#updateAvatar">updateAvatar</a></li><li><a href="global.html#updateCaption">updateCaption</a></li><li><a href="global.html#updateCommentsEnabled">updateCommentsEnabled</a></li><li><a href="global.html#updateMyProfile">updateMyProfile</a></li><li><a href="global.html#updateProfile">updateProfile</a></li><li><a href="global.html#validateEditedImage">validateEditedImage</a></li><li><a href="global.html#validateEditedVideo">validateEditedVideo</a></li><li><a href="global.html#validateMediaFile">validateMediaFile</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Tue Dec 22 2026 20:00:06 GMT+0100 (heure normale d’Europe centrale)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

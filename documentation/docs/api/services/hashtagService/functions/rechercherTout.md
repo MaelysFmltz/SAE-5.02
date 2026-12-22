@@ -2,7 +2,7 @@
 
 > **rechercherTout**(`db`, `query`, `idCurrentUser`): `object`
 
-Defined in: [services/hashtagService.js:46](https://github.com/MaelysFmltz/SAE-5.02/blob/b3c02d75319c76cfdfe12d58bfab29c8ac7ad99a/src/services/hashtagService.js#L46)
+Defined in: [services/hashtagService.js:46](https://github.com/MaelysFmltz/SAE-5.02/blob/afb3703496107f551593834b6e9d13723308e070/src/services/hashtagService.js#L46)
 
 Recherche globale unifiée (profils, hashtags et publications) avec respect strict de la confidentialité et des blocages
 
