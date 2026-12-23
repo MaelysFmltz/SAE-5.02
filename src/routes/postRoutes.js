@@ -1,7 +1,6 @@
 const express = require('express');
 const postController = require('../controllers/postController');
 const authMiddleware = require('../middlewares/authMiddleware');
-const adminMiddleware = require('../middlewares/adminMiddleware');
 const handleUpload = require('../middlewares/handleUpload');
 
 const router = express.Router();
@@ -84,15 +83,12 @@ router.delete(
     postController.deletePost
 );
 
-// Suppression administrative/modération
-if (postController.supprimerPublication) {
-    router.delete(
-        '/:idPubli',
-        authMiddleware,
-        adminMiddleware,
-        postController.supprimerPublication
-    );
-}
+// Supprimer une publication : le propriétaire, ou un administrateur (modération)
+router.delete(
+    '/:idPubli',
+    authMiddleware,
+    postController.supprimerPublicationProprietaireOuAdmin
+);
 
 // API : récupérer les médias
 router.get(

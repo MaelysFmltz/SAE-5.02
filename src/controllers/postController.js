@@ -1,5 +1,7 @@
 const fs = require('fs/promises');
 const postService = require('../services/postService');
+const postModel = require('../models/postModel');
+const adminMiddleware = require('../middlewares/adminMiddleware');
 const hashtagModel = require('../models/hashtagModel');
 const { extractHashtags } = require('../utils/hashtagUtils');
 const db = require('../config/database');
@@ -506,8 +508,13 @@ async function deletePost(req, res) {
  * ============================================================
  */
 
-function supprimerPublication(req, res) {
+async function supprimerPublication(req, res) {
     const idPubli = Number(req.params.idPubli);
+
+    // Récupère les médias avant la suppression (cascade) pour effacer les fichiers ensuite
+    const medias = Number.isInteger(idPubli) && idPubli > 0
+        ? db.prepare('SELECT nomMedia FROM Media WHERE idPubli = ?').all(idPubli)
+        : [];
 
     const resultat = postService.supprimerPublication(
         db,
@@ -520,9 +527,38 @@ function supprimerPublication(req, res) {
         });
     }
 
+    for (const media of medias) {
+        try {
+            await deleteUploadedFile(media.nomMedia);
+        } catch (fileError) {
+            console.error(
+                'Erreur suppression fichier média :',
+                fileError.message
+            );
+        }
+    }
+
     return res.status(200).json({
         message: 'Publication supprimée'
     });
+}
+
+/**
+ * Supprime une publication : son auteur peut toujours la supprimer,
+ * un administrateur peut supprimer celle de n'importe qui (modération).
+ */
+async function supprimerPublicationProprietaireOuAdmin(req, res) {
+    const idPubli = Number(req.params.idPubli);
+    const publication = Number.isInteger(idPubli) && idPubli > 0
+        ? postModel.findById(idPubli)
+        : null;
+
+    if (publication && req.user && publication.idUser !== req.user.idUser
+        && adminMiddleware.estAdmin(req.user)) {
+        return supprimerPublication(req, res);
+    }
+
+    return deletePost(req, res);
 }
 
 /*
@@ -600,5 +636,6 @@ module.exports = {
     isRealOGG,
 
     deletePost,
-    supprimerPublication
+    supprimerPublication,
+    supprimerPublicationProprietaireOuAdmin
 };

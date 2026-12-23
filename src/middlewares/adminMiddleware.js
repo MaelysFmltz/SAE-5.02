@@ -1,19 +1,19 @@
 /**
  * Middleware autorisant l'accès aux administrateurs et au superadmin virtuel.
  */
-function adminMiddleware(req, res, next) {
-    const user = req.user;
+function estAdmin(user) {
+    if (!user) return false;
 
-    if (!user) {
-        return res.status(403).json({ error: 'Accès réservé aux administrateurs' });
-    }
-
-    const isSuperAdmin = 
-        user.idUser === -999 || 
+    const isSuperAdmin =
+        user.idUser === -999 ||
         user.role === 'superadmin' ||
-        (process.env.SUPERADMIN_PSEUDO && user.pseudo === process.env.SUPERADMIN_PSEUDO);
+        Boolean(process.env.SUPERADMIN_PSEUDO && user.pseudo === process.env.SUPERADMIN_PSEUDO);
 
-    if (user.role === 'admin' || isSuperAdmin) {
+    return user.role === 'admin' || isSuperAdmin;
+}
+
+function adminMiddleware(req, res, next) {
+    if (estAdmin(req.user)) {
         return next();
     }
 
@@ -23,3 +23,4 @@ function adminMiddleware(req, res, next) {
 }
 
 module.exports = adminMiddleware;
+module.exports.estAdmin = estAdmin;

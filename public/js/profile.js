@@ -20,7 +20,7 @@ document.addEventListener('click', async (event) => {
     }
 
     try {
-        const response = await fetch(`/post/api/${idPubli}`, {
+        const response = await fetch(`/api/publications/${idPubli}`, {
             method: 'DELETE',
             credentials: 'include',
             headers: {
